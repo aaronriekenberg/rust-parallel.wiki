@@ -1,6 +1,4 @@
-# Benchmarks
-
-Test System:
+## Test System:
 * 2017 MacBook Pro
 * 2.8 GHz Quad-Core Intel Core i7
 * MacOS 13.0.1
