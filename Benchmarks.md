@@ -14,14 +14,14 @@ $ time head -1000 /usr/share/dict/words| awk '{printf "md5 -s %s\n", $1}' | para
 parallel  5.26s user 9.76s system 204% cpu 7.349 total
 ```
 
-## Run md5 on 1000 lines of `/usr/share/dict/words` piped to rust-parallel = 0.444 seconds real time elapsed (~16.5x faster than GNU Parallel)
+## Run md5 on 1000 lines of `/usr/share/dict/words` piped to rust-parallel = 0.460 seconds real time elapsed (~16x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
-rust-parallel 0.1.16
+rust-parallel 0.1.17
 
 $ time head -1000 /usr/share/dict/words| awk '{printf "md5 -s %s\n", $1}' | rust-parallel
 
-rust-parallel  0.76s user 1.93s system 606% cpu 0.444 total
+rust-parallel  0.77s user 1.97s system 597% cpu 0.460 total
 ```
 
