@@ -20,6 +20,8 @@ rust-parallel md5 -s  0.80s user 1.97s system 580% cpu 0.478 total
 $ parallel -V
 GNU parallel 20221222
 
+time head -1000 /usr/share/dict/words | parallel md5 -s
+
 parallel md5 -s  5.37s user 9.54s system 198% cpu 7.510 total
 ```
 
