@@ -1,6 +1,9 @@
 ## Test System
 * 2017 MacBook Pro
 * 2.8 GHz Quad-Core Intel Core i7
+   * 4 physical cores: `hw.physicalcpu: 4`
+   * 2 threads per core, 8 total: `hw.logicalcpu: 8`
+* 16GB RAM
 * MacOS 13.1
 
 ## 1000 invocations of `md5 -s`
