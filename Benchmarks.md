@@ -3,6 +3,7 @@
 * 2.8 GHz Quad-Core Intel Core i7
    * 4 physical cores: `hw.physicalcpu: 4`
    * 2 threads per core, 8 total: `hw.logicalcpu: 8`
+   * Note that on this machine `num_cpus::get()` returns 8 so `rust-parallel` uses 8 parallel jobs by default.
 * 16GB RAM
 * MacOS 13.1
 
