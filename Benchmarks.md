@@ -7,6 +7,11 @@
 * 16GB RAM
 * MacOS 13.1
 
+## TLDR
+
+* `rust-parallel` is more than an order of magnitude faster than GNU Parallel in tests below (~16 times faster)
+* `rust-parallel` is about 35-40% faster than command line `xargs` with 8 processes.
+
 ## 1000 invocations of `md5 -s`
 
 ### rust-parallel 0.426 seconds real time elapsed (~36% faster than xargs -P8, ~16x faster than GNU Parallel)
