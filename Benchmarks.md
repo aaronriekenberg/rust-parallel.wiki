@@ -1,5 +1,5 @@
 ## Test System
-* 2017 MacBook Pro
+* 2017 MacBook Pro (my personal laptop)
 * 2.8 GHz Quad-Core Intel Core i7
    * 4 physical cores: `hw.physicalcpu: 4`
    * 2 threads per core, 8 threads total: `hw.logicalcpu: 8`
