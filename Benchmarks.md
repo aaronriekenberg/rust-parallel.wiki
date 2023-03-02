@@ -11,7 +11,6 @@
 
 * `rust-parallel` is more than an order of magnitude faster than GNU Parallel in tests below (~15 times faster)
 * `rust-parallel` is ~40% faster than command line `xargs` with 8 processes.
-* Tests are not the most scientific/accurate.  There is only 1 iteration of each test.
 
 ## 1000 invocations of `md5 -s`
 
