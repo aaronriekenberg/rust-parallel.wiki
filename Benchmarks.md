@@ -14,7 +14,7 @@
 
 ## 1000 invocations of `md5 -s`
 
-### rust-parallel 0.441 seconds real time elapsed (~37% faster than xargs -P8, ~15x faster than GNU Parallel)
+### rust-parallel 0.441 seconds real time elapsed (~41% faster than xargs -P8, ~14x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
@@ -25,15 +25,15 @@ $ time head -1000 /usr/share/dict/words | rust-parallel md5 -s
 rust-parallel md5 -s  0.80s user 1.96s system 623% cpu 0.441 total
 ```
 
-### xargs with 8 processes 0.695 real time elapsed
+### xargs with 8 processes 0.742 real time elapsed
 
 ```
 $ time head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
 
-xargs -P8 -n1 md5 -s  0.59s user 1.53s system 304% cpu 0.695 total
+xargs -P8 -n1 md5 -s  0.65s user 1.71s system 318% cpu 0.742 total
 ```
 
-### [GNU Parallel](https://www.gnu.org/software/parallel/) 6.758 seconds real time elapsed
+### [GNU Parallel](https://www.gnu.org/software/parallel/) 6.314 seconds real time elapsed
 
 ```
 $ parallel -V
@@ -41,7 +41,7 @@ GNU parallel 20230222
 
 $ time head -1000 /usr/share/dict/words | parallel md5 -s
 
-parallel md5 -s  4.95s user 8.47s system 198% cpu 6.758 total
+parallel md5 -s  4.37s user 7.91s system 194% cpu 6.314 total
 ```
 
 ## 10,000 invocations of `md5 -s`
@@ -57,15 +57,15 @@ $ time head -10000 /usr/share/dict/words | rust-parallel md5 -s
 rust-parallel md5 -s  7.72s user 19.03s system 630% cpu 4.242 total
 ```
 
-### xargs with 8 processes 6.875 seconds real time elapsed
+### xargs with 8 processes 6.993 seconds real time elapsed
 
 ```
 $ time head -10000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
 
-xargs -P8 -n1 md5 -s  5.83s user 15.03s system 303% cpu 6.875 total
+xargs -P8 -n1 md5 -s  6.09s user 16.04s system 316% cpu 6.993 total
 ```
 
-### [GNU Parallel](https://www.gnu.org/software/parallel/) 67.93 seconds real time elapsed
+### [GNU Parallel](https://www.gnu.org/software/parallel/) 69.15 seconds real time elapsed
 
 ```
 $ parallel -V
@@ -73,5 +73,5 @@ GNU parallel 20230222
 
 $ time head -10000 /usr/share/dict/words | parallel md5 -s
 
-parallel md5 -s  49.71s user 88.40s system 203% cpu 1:07.93 total
+parallel md5 -s  51.25s user 91.65s system 206% cpu 1:09.15 total
 ```
