@@ -14,7 +14,7 @@
 
 ## 1000 invocations of `md5 -s`
 
-### rust-parallel 0.441 seconds real time elapsed (~41% faster than xargs -P8, ~14x faster than GNU Parallel)
+### rust-parallel 0.441 seconds real time elapsed (~41% faster than xargs -P8, ~15x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
@@ -33,15 +33,15 @@ $ time head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
 xargs -P8 -n1 md5 -s  0.65s user 1.71s system 318% cpu 0.742 total
 ```
 
-### [GNU Parallel](https://www.gnu.org/software/parallel/) 6.314 seconds real time elapsed
+### [GNU Parallel](https://www.gnu.org/software/parallel/) 6.917 seconds real time elapsed
 
 ```
 $ parallel -V
-GNU parallel 20230222
+GNU parallel 20230322
 
 $ time head -1000 /usr/share/dict/words | parallel md5 -s
 
-parallel md5 -s  4.37s user 7.91s system 194% cpu 6.314 total
+parallel md5 -s  5.18s user 9.06s system 205% cpu 6.917 total
 ```
 
 ## 10,000 invocations of `md5 -s`
@@ -65,13 +65,13 @@ $ time head -10000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
 xargs -P8 -n1 md5 -s  6.09s user 16.04s system 316% cpu 6.993 total
 ```
 
-### [GNU Parallel](https://www.gnu.org/software/parallel/) 69.15 seconds real time elapsed
+### [GNU Parallel](https://www.gnu.org/software/parallel/) 70.69 seconds real time elapsed
 
 ```
 $ parallel -V
-GNU parallel 20230222
+GNU parallel 20230322
 
 $ time head -10000 /usr/share/dict/words | parallel md5 -s
 
-parallel md5 -s  51.25s user 91.65s system 206% cpu 1:09.15 total
+parallel md5 -s  51.68s user 93.15s system 204% cpu 1:10.69 total
 ```
