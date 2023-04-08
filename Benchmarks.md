@@ -18,11 +18,11 @@
 
 ```
 $ rust-parallel -V
-rust-parallel 0.5.1
+rust-parallel 0.5.2
 
 $ time head -1000 /usr/share/dict/words | rust-parallel md5 -s
 
-rust-parallel md5 -s  0.80s user 2.00s system 631% cpu 0.442 total
+rust-parallel md5 -s  0.79s user 1.99s system 628% cpu 0.442 total
 ```
 
 ### xargs with 8 processes 0.742 real time elapsed
@@ -46,15 +46,15 @@ parallel md5 -s  5.18s user 9.06s system 205% cpu 6.917 total
 
 ## 10,000 invocations of `md5 -s`
 
-### rust-parallel 4.265 seconds real time elapsed (~39% faster than xargs -P8, ~16x faster than GNU Parallel)
+### rust-parallel 4.290 seconds real time elapsed (~39% faster than xargs -P8, ~16x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
-rust-parallel 0.5.1
+rust-parallel 0.5.2
 
 $ time head -10000 /usr/share/dict/words | rust-parallel md5 -s
 
-rust-parallel md5 -s  7.71s user 19.39s system 635% cpu 4.265 total
+rust-parallel md5 -s  7.75s user 19.57s system 636% cpu 4.290 total
 ```
 
 ### xargs with 8 processes 6.993 seconds real time elapsed
