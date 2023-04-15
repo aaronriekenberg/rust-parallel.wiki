@@ -7,9 +7,11 @@
 * 16GB RAM
 * MacOS 13.3.1
 
-## 1000 invocations of `md5 -s` using [hyperfine](https://github.com/sharkdp/hyperfine)
+## Test Setup
+* Run `md5 -s` on first 1000 words from `/usr/share/dict/words`
+* Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 
-### rust-parallel 461.3 milliseconds (31% faster than xargs, 13x faster than GNU Parallel)
+## rust-parallel 461.3 milliseconds (31% faster than xargs, 13x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
@@ -21,7 +23,7 @@ Benchmark 1: head -1000 /usr/share/dict/words | rust-parallel md5 -s
   Range (min … max):   457.1 ms … 465.9 ms    10 runs
 ```
 
-### xargs with 8 processes 664.3 milliseconds
+## xargs with 8 processes 664.3 milliseconds
 
 ```
 $ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s'
@@ -30,7 +32,7 @@ Benchmark 1: head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
   Range (min … max):   657.5 ms … 670.2 ms    10 runs
 ```
 
-### [GNU Parallel](https://www.gnu.org/software/parallel/) 5.980 seconds
+## [GNU Parallel](https://www.gnu.org/software/parallel/) 5.980 seconds
 
 ```
 $ parallel -V
