@@ -5,7 +5,7 @@
    * 2 threads per core, 8 threads total: `hw.logicalcpu: 8`
    * `rust-parallel` uses 8 parallel jobs by default on this machine
 * 16GB RAM
-* MacOS 13.2.1
+* MacOS 13.3.1
 
 ## TLDR
 
