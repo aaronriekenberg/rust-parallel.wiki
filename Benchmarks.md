@@ -7,71 +7,37 @@
 * 16GB RAM
 * MacOS 13.3.1
 
-## TLDR
+## 1000 invocations of `md5 -s` using [hyperfine](https://github.com/sharkdp/hyperfine)
 
-* `rust-parallel` is more than an order of magnitude faster than GNU Parallel in tests below (~13-14 times faster)
-* `rust-parallel` is ~30% faster than command line `xargs` with 8 processes.
-
-## 1000 invocations of `md5 -s`
-
-### rust-parallel 0.439 seconds real time elapsed (~31% faster than xargs -P8, ~13x faster than GNU Parallel)
+### rust-parallel 461.3 milliseconds
 
 ```
 $ rust-parallel -V
 rust-parallel 0.5.3
 
-$ time head -1000 /usr/share/dict/words | rust-parallel md5 -s > file
-
-rust-parallel md5 -s > file  0.87s user 2.09s system 675% cpu 0.439 total
+$ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | rust-parallel md5 -s'
+Benchmark 1: head -1000 /usr/share/dict/words | rust-parallel md5 -s
+  Time (mean ± σ):     461.3 ms ±   3.0 ms    [User: 893.6 ms, System: 2162.8 ms]
+  Range (min … max):   457.1 ms … 465.9 ms    10 runs
 ```
 
-### xargs with 8 processes 0.633 seconds real time elapsed
+### xargs with 8 processes 664.3 milliseconds
 
 ```
-$ time head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s > file
-
-xargs -P8 -n1 md5 -s > file  0.65s user 1.60s system 356% cpu 0.633 total
+$ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s'
+Benchmark 1: head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
+  Time (mean ± σ):     664.3 ms ±   4.4 ms    [User: 687.7 ms, System: 1688.1 ms]
+  Range (min … max):   657.5 ms … 670.2 ms    10 runs
 ```
 
-### [GNU Parallel](https://www.gnu.org/software/parallel/) 5.755 seconds real time elapsed
-
-```
-$ parallel -V
-GNU parallel 20230322
-
-$ time head -1000 /usr/share/dict/words | parallel md5 -s > file
-
-parallel md5 -s > file  4.48s user 7.73s system 212% cpu 5.755 total
-```
-
-## 10,000 invocations of `md5 -s`
-
-### rust-parallel 4.249 seconds real time elapsed (~32% faster than xargs -P8, ~14x faster than GNU Parallel)
-
-```
-$ rust-parallel -V
-rust-parallel 0.5.3
-
-$ time head -10000 /usr/share/dict/words | rust-parallel md5 -s > file
-
-rust-parallel md5 -s > file  8.59s user 20.64s system 687% cpu 4.249 total
-```
-
-### xargs with 8 processes 6.210 seconds real time elapsed
-
-```
-$ time head -10000 /usr/share/dict/words | xargs -P8 -n1 md5 -s > file
-
-xargs -P8 -n1 md5 -s > file  6.49s user 15.84s system 359% cpu 6.210 total
-```
-
-### [GNU Parallel](https://www.gnu.org/software/parallel/) 60.13 seconds real time elapsed
+### [GNU Parallel](https://www.gnu.org/software/parallel/) 5.980 seconds
 
 ```
 $ parallel -V
 GNU parallel 20230322
 
-$ time head -10000 /usr/share/dict/words | parallel md5 -s > file
-
-parallel md5 -s > file  45.85s user 81.78s system 212% cpu 1:00.13 total
+$ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | parallel md5 -s'
+Benchmark 1: head -1000 /usr/share/dict/words | parallel md5 -s
+  Time (mean ± σ):      5.980 s ±  0.135 s    [User: 4.872 s, System: 8.113 s]
+  Range (min … max):    5.723 s …  6.253 s    10 runs
 ```
