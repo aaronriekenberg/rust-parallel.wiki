@@ -9,7 +9,7 @@
 
 ## 1000 invocations of `md5 -s` using [hyperfine](https://github.com/sharkdp/hyperfine)
 
-### rust-parallel 461.3 milliseconds
+### rust-parallel 461.3 milliseconds (31% faster than xargs, 13x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
