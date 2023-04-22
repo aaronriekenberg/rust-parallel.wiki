@@ -11,28 +11,28 @@
 * Run `md5 -s` on first 1000 words from `/usr/share/dict/words`
 * Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 
-## rust-parallel 461.3 milliseconds (31% faster than xargs, 13x faster than GNU Parallel)
+## rust-parallel 474.5 milliseconds (30% faster than xargs, 13x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
-rust-parallel 0.5.3
+rust-parallel 0.6.0
 
 $ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | rust-parallel md5 -s'
 Benchmark 1: head -1000 /usr/share/dict/words | rust-parallel md5 -s
-  Time (mean ± σ):     461.3 ms ±   3.0 ms    [User: 893.6 ms, System: 2162.8 ms]
-  Range (min … max):   457.1 ms … 465.9 ms    10 runs
+  Time (mean ± σ):     474.5 ms ±   6.8 ms    [User: 908.0 ms, System: 2219.8 ms]
+  Range (min … max):   466.0 ms … 488.7 ms    10 runs
 ```
 
-## xargs with 8 processes 664.3 milliseconds
+## xargs with 8 processes 670.4 milliseconds
 
 ```
 $ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s'
 Benchmark 1: head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
-  Time (mean ± σ):     664.3 ms ±   4.4 ms    [User: 687.7 ms, System: 1688.1 ms]
-  Range (min … max):   657.5 ms … 670.2 ms    10 runs
+  Time (mean ± σ):     670.4 ms ±   6.1 ms    [User: 693.8 ms, System: 1713.9 ms]
+  Range (min … max):   663.4 ms … 682.0 ms    10 runs
 ```
 
-## [GNU Parallel](https://www.gnu.org/software/parallel/) 5.980 seconds
+## [GNU Parallel](https://www.gnu.org/software/parallel/) 6.261 seconds
 
 ```
 $ parallel -V
@@ -40,6 +40,6 @@ GNU parallel 20230322
 
 $ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | parallel md5 -s'
 Benchmark 1: head -1000 /usr/share/dict/words | parallel md5 -s
-  Time (mean ± σ):      5.980 s ±  0.135 s    [User: 4.872 s, System: 8.113 s]
-  Range (min … max):    5.723 s …  6.253 s    10 runs
+  Time (mean ± σ):      6.261 s ±  0.081 s    [User: 5.010 s, System: 8.566 s]
+  Range (min … max):    6.132 s …  6.393 s    10 runs
 ```
