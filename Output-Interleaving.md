@@ -29,7 +29,8 @@ From the [GNU parallel man page ](https://www.gnu.org/software/parallel/man.html
 
 Group output.
 
-Output from each job is grouped together and is only printed when the command is finished. Stdout (standard output) first followed by stderr (standard error).
+Output from each job is grouped together and is only printed when the command is finished. 
+Stdout (standard output) first followed by stderr (standard error).
 
 This takes in the order of 0.5ms CPU time per job and depends on the speed of your disk for larger output.
 
