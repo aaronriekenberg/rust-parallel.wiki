@@ -18,7 +18,7 @@ general, using a locking scheme will help ensure correct
 output but reduce performance. 
 ```
 
-Short summary: with xargs all child processes inherit stdout and stderr file descriptors from the parent process.  This is relatively fast, but when multiple parallel child processes are writing to stdout or stderr there is no protection from interleaved output.
+Short summary: with xargs all child processes inherit stdout and stderr file descriptors from the parent process.  This is fast, but when multiple parallel child processes are writing to stdout or stderr there is no protection from interleaved output.
 
 ### GNU parallel (does not interleave output but slow)
 
