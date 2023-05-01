@@ -36,6 +36,6 @@ This takes in the order of 0.5ms CPU time per job and depends on the speed of yo
 --group is the default.
 ```
 
-Short summary: GNU parallel writes temporary output to disk.  This prevents interleaved output, but its slow.  See [benchmarks](https://github.com/aaronriekenberg/rust-parallel/wiki/Benchmarks)
+Short summary: GNU parallel writes temporary command outputs to disk.  This prevents interleaved output, but its slow.  See [benchmarks](https://github.com/aaronriekenberg/rust-parallel/wiki/Benchmarks)
 
 # What does rust-parallel do?
