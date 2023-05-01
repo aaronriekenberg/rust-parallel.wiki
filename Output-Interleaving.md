@@ -38,7 +38,7 @@ This takes in the order of 0.5ms CPU time per job and depends on the speed of yo
 
 Short summary: GNU parallel writes temporary command outputs to disk.  This prevents interleaved output, but its slow.
 
-## What does rust-parallel do?
+## What does rust-parallel do? (fast and no interleaving)
 
 There are 2 options:
 
