@@ -1,8 +1,8 @@
 No parallel execution command would be complete without a long discussion of output interleaving.  :)
 
-# What does the competition do?
+## What does the competition do?
 
-## xargs (no protection against interleaving)
+### xargs (no protection against interleaving)
 
 From the [xargs man page](https://man7.org/linux/man-pages/man1/xargs.1.html), when run with the `-P` option to enable parallel processes:
 
@@ -20,7 +20,7 @@ output but reduce performance.
 
 Short summary: with xargs all child processes inherit stdout and stderr file descriptors from the parent process.  This is relatively fast, but when multiple parallel child processes are writing to stdout or stderr there is no protection from interleaved output.
 
-## GNU parallel (slow but does not interleave)
+### GNU parallel (slow but does not interleave)
 
 From the [GNU parallel man page ](https://www.gnu.org/software/parallel/man.html) for the `--group` option:
 
@@ -38,7 +38,7 @@ This takes in the order of 0.5ms CPU time per job and depends on the speed of yo
 
 Short summary: GNU parallel writes temporary command outputs to disk.  This prevents interleaved output, but its slow.
 
-# What does rust-parallel do?
+## What does rust-parallel do?
 
 There are 2 options:
 
