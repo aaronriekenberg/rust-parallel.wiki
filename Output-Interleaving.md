@@ -2,7 +2,7 @@ No parallel execution command would be complete without a long discussion of out
 
 # What does the competition do?
 
-## xargs
+## xargs (no protection against interleaving)
 
 From the [xargs man page](https://man7.org/linux/man-pages/man1/xargs.1.html), when run with the `-P` option to enable parallel processes:
 
@@ -20,7 +20,7 @@ output but reduce performance.
 
 Short summary: with xargs all child processes inherit stdout and stderr file descriptors from the parent process.  This is relatively fast, but when multiple parallel child processes are writing to stdout or stderr there is no protection from interleaved output.
 
-## GNU parallel
+## GNU parallel (slow but does not interleave by default)
 
 From the [GNU parallel man page ](https://www.gnu.org/software/parallel/man.html) for the `--group` option:
 
