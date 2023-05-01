@@ -47,4 +47,4 @@ There are 2 options:
 
 2. The `-d, --discard-output` option can be used to [discard](https://doc.rust-lang.org/std/process/struct.Stdio.html#method.null) stdout, stderr, or both from spawned child processes.  This reduces the number of pipes opened and data copied.  This may make rust-parallel faster if child processes produce a large amount of unnecessary output.
 
-In the [benchmarks](https://github.com/aaronriekenberg/rust-parallel/wiki/Benchmarks) the default option #1 is used and rust-parallel is faster than xargs, and much faster than GNU parallel.
+In the [benchmarks](https://github.com/aaronriekenberg/rust-parallel/wiki/Benchmarks) the default option #1 is used. rust-parallel is faster than xargs, and much faster than GNU parallel.
