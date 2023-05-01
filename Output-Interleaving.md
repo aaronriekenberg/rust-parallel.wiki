@@ -1,6 +1,6 @@
 No parallel execution command would be complete without a long discussion of output interleaving.
 
-## What does the competition do?
+## What do other commands do?
 
 ### xargs -P (allows output interleaving)
 
