@@ -1,4 +1,4 @@
-No parallel execution command would be complete without a long discussion of output interleaving.  :)
+No parallel execution command would be complete without a long discussion of output interleaving.
 
 ## What does the competition do?
 
