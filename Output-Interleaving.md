@@ -25,8 +25,6 @@ Short summary: with xargs all child processes inherit stdout and stderr file des
 From the [GNU parallel man page ](https://www.gnu.org/software/parallel/man.html) for the `--group` option:
 
 ```
---group
-
 Group output.
 
 Output from each job is grouped together and is only printed when the command is finished. 
