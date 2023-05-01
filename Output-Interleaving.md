@@ -36,6 +36,14 @@ This takes in the order of 0.5ms CPU time per job and depends on the speed of yo
 --group is the default.
 ```
 
-Short summary: GNU parallel writes temporary command outputs to disk.  This prevents interleaved output, but its slow.  See [benchmarks](https://github.com/aaronriekenberg/rust-parallel/wiki/Benchmarks)
+Short summary: GNU parallel writes temporary command outputs to disk.  This prevents interleaved output, but its slow.
 
 # What does rust-parallel do?
+
+There are 2 options:
+
+1. By default [2 pipes](https://doc.rust-lang.org/std/process/struct.Stdio.html#method.piped) are opened for each spawned child process to capture stdout and stderr and safely send it back to the parent process.  There is a single task in the parent process using a [tokio::sync::mpsc::channel](https://docs.rs/tokio/latest/tokio/sync/mpsc/fn.channel.html) to write each child's output to stdout and stderr (see `output::run_receiver_task`).  All output from one child process is written at once from this task to stdout and stderr, so there is no output interleaving.  Temporary output is not written to disk.
+
+2. The `-d, --discard-output` option can be used to discard stdout, stderr, or both from spawned child processes.  This reduces the number of pipes opened and data copied.  This may make rust-parallel faster if child processes produce a large amount of unnecessary output.
+
+In the [benchmarks](https://github.com/aaronriekenberg/rust-parallel/wiki/Benchmarks) the default option #1 is used and rust-parallel is faster than xargs, and much faster than GNU parallel.
