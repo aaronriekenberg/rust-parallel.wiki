@@ -43,6 +43,6 @@ There are 2 options:
 
 1. By default [2 pipes](https://doc.rust-lang.org/std/process/struct.Stdio.html#method.piped) are opened for each spawned child process to capture stdout and stderr and safely send it back to the parent process.  There is a single task in the parent process using a [`tokio::sync::mpsc::channel`](https://docs.rs/tokio/latest/tokio/sync/mpsc/fn.channel.html) to write each child's output to stdout and stderr (see `output::run_receiver_task`).  All output from one child process is written at once from this task to stdout and stderr, so there is no output interleaving.  Temporary output is not written to disk.
 
-2. The `-d, --discard-output` option can be used to [discard](https://doc.rust-lang.org/std/process/struct.Stdio.html#method.null) stdout, stderr, or both from spawned child processes.  This reduces the number of pipes opened and data copied.  This may make rust-parallel faster if child processes produce a large amount of unnecessary output.
+2. The `-d, --discard-output` option can be used to [discard](https://doc.rust-lang.org/std/process/struct.Stdio.html#method.null) stdout, stderr, or both from spawned child processes.  This reduces the number of pipes opened and data copied.  This may make rust-parallel even faster if child processes produce a large amount of unnecessary output.
 
 In the [benchmarks](https://github.com/aaronriekenberg/rust-parallel/wiki/Benchmarks) the default option #1 is used. rust-parallel is faster than xargs, and much faster than GNU parallel.
