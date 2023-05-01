@@ -20,7 +20,7 @@ output but reduce performance.
 
 Short summary: with xargs all child processes inherit stdout and stderr file descriptors from the parent process.  This is relatively fast, but when multiple parallel child processes are writing to stdout or stderr there is no protection from interleaved output.
 
-## GNU parallel (slow but does not interleave by default)
+## GNU parallel (slow but does not interleave)
 
 From the [GNU parallel man page ](https://www.gnu.org/software/parallel/man.html) for the `--group` option:
 
