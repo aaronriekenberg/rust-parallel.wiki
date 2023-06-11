@@ -11,7 +11,7 @@
 * Run `md5 -s` on first 1000 words from `/usr/share/dict/words`
 * Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 
-## rust-parallel 447.0 milliseconds (30% faster than xargs, 13x faster than GNU Parallel)
+## rust-parallel 447.3 milliseconds (30% faster than xargs, 13x faster than GNU Parallel)
 
 ```
 $ rust-parallel -V
