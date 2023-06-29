@@ -1,45 +1,41 @@
 ## Test System
-* 2017 MacBook Pro (my personal laptop)
-* 2.8 GHz Quad-Core Intel Core i7
-   * 4 physical cores: `hw.physicalcpu: 4`
-   * 2 threads per core, 8 threads total: `hw.logicalcpu: 8`
-   * `rust-parallel` uses 8 parallel jobs by default on this machine
-* 16GB RAM
-* MacOS 13.4
+* 15-inch Macbook Air M2, 2023 (my personal laptop)
+* `rust-parallel` uses 8 parallel jobs by default on this machine
+* MacOS 13.4.1
 
 ## Test Setup
-* Run `md5 -s` on first 1000 words from `/usr/share/dict/words`
+* Run `echo` on 1000 strings `1` to `1000`
 * Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 
-## rust-parallel 511.8 milliseconds (30% faster than xargs, 14x faster than GNU Parallel)
+## TLDR
+* rust-parallel is 1.63x faster than xargs with 8 processes
+* rust-parallel is 13.28x faster than GNU parallel
 
+## Versions
 ```
 $ rust-parallel -V
-rust-parallel 1.3.0
+rust-parallel 1.4.0
 
-$ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | rust-parallel md5 -s'
-Benchmark 1: head -1000 /usr/share/dict/words | rust-parallel md5 -s
-  Time (mean ± σ):     511.8 ms ±  14.1 ms    [User: 848.4 ms, System: 2150.1 ms]
-  Range (min … max):   503.8 ms … 551.0 ms    10 runs
-```
-
-## xargs with 8 processes 752.5 milliseconds
-
-```
-$ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s'
-Benchmark 1: head -1000 /usr/share/dict/words | xargs -P8 -n1 md5 -s
-  Time (mean ± σ):     752.5 ms ±   3.8 ms    [User: 591.4 ms, System: 1586.1 ms]
-  Range (min … max):   746.6 ms … 758.4 ms    10 runs
-```
-
-## [GNU Parallel](https://www.gnu.org/software/parallel/) 7.173 seconds
-
-```
 $ parallel -V
-GNU parallel 20230522
+GNU parallel 20230622
+```
 
-$ hyperfine --warmup 3 'head -1000 /usr/share/dict/words | parallel md5 -s'
-Benchmark 1: head -1000 /usr/share/dict/words | parallel md5 -s
-  Time (mean ± σ):      7.173 s ±  0.096 s    [User: 9.543 s, System: 13.324 s]
-  Range (min … max):    7.029 s …  7.347 s    10 runs
+## Results
+```
+Benchmark 1: seq 1 1000 | rust-parallel echo
+  Time (mean ± σ):     149.9 ms ±   1.0 ms    [User: 226.6 ms, System: 742.4 ms]
+  Range (min … max):   148.3 ms … 152.7 ms    19 runs
+
+Benchmark 2: seq 1 1000 | xargs -P8 -L1 echo
+  Time (mean ± σ):     245.1 ms ±   1.4 ms    [User: 146.4 ms, System: 545.5 ms]
+  Range (min … max):   242.6 ms … 247.0 ms    12 runs
+
+Benchmark 3: seq 1 1000 | parallel echo
+  Time (mean ± σ):      1.992 s ±  0.013 s    [User: 2.445 s, System: 3.589 s]
+  Range (min … max):    1.971 s …  2.011 s    10 runs
+
+Summary
+  seq 1 1000 | rust-parallel echo ran
+    1.63 ± 0.01 times faster than seq 1 1000 | xargs -P8 -L1 echo
+   13.28 ± 0.12 times faster than seq 1 1000 | parallel echo
 ```
