@@ -22,6 +22,11 @@ GNU parallel 20230622
 
 ## Results
 ```
+$ hyperfine --warmup 3 \
+  'seq 1 1000 | rust-parallel echo' \
+  'seq 1 1000 | xargs -P8 -L1 echo' \
+  'seq 1 1000 | parallel echo'
+
 Benchmark 1: seq 1 1000 | rust-parallel echo
   Time (mean ± σ):     149.9 ms ±   1.0 ms    [User: 226.6 ms, System: 742.4 ms]
   Range (min … max):   148.3 ms … 152.7 ms    19 runs
