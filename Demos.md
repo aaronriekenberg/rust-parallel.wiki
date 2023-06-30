@@ -1,4 +1,4 @@
-# Demos (version 1.4.1)
+# Demos (version 1.4.0)
 
 There are 2 major ways to use rust-parallel:
 1. Run commands from arguments using `:::` syntax to separate argument groups similar to GNU parallel.
