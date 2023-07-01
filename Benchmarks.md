@@ -6,7 +6,7 @@
 ## Test Setup
 * Run `echo` on 1000 strings `1` to `1000`
 * Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
-* [Benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
+* Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
 ## TLDR
 * rust-parallel is 1.41x faster with the path cache is enabled (this is enabled by default)
