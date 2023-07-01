@@ -9,7 +9,7 @@
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
 ## TLDR
-* rust-parallel is 1.41x faster with the path cache is enabled (this is enabled by default)
+* rust-parallel is 1.41x faster when the path cache is enabled (this is enabled by default)
 * rust-parallel is 1.64x faster than xargs with 8 processes
 * rust-parallel is 13.89x faster than GNU parallel
 
