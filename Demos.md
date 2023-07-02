@@ -21,23 +21,23 @@ The `:::` separator can be used to run the [Cartesian Product](https://en.wikipe
 
 ```
 $ rust-parallel echo ::: A B ::: C D ::: E F G
-A C F
-A D E
 A D G
-A C E
-B C E
-A C G
-B C F
 A D F
+A D E
+A C F
+B C E
+B C F
+A C E
+A C G
 B C G
 B D E
 B D G
 B D F
 
 $ rust-parallel echo hello ::: larry curly moe
-hello larry
-hello moe
 hello curly
+hello moe
+hello larry
 
 # run gzip -k on all *.html files in current directory
 $ rust-parallel gzip -k ::: *.html
@@ -45,13 +45,12 @@ $ rust-parallel gzip -k ::: *.html
 
 If there is no leading command and args before the first `:::` then the cartesian product of all commands and arguments are run:
 ```
-
 # runs ls and md5 on all combinations of argument groups:
 $ rust-parallel ::: ls md5 ::: /usr/share/dict/words /usr/share/dict/README ~/.profile 
 ```
-/usr/share/dict/words
 /usr/share/dict/README
 /Users/aaron/.profile
+/usr/share/dict/words
 MD5 (/Users/aaron/.profile) = eca8293bbd1e51e55083fb709e6ee967
 MD5 (/usr/share/dict/README) = d000837a7447a8b71bb0fa4f0e28a46c
 MD5 (/usr/share/dict/words) = f920f969528c6adf9fec6e803470083d
@@ -64,11 +63,11 @@ With `-j5` all commands run in parallel, with `-j1` commands run sequentially.
 
 ```
 $ rust-parallel -j5 echo ::: hi there how are you
-hi
-how
-there
-you
 are
+how
+hi
+you
+there
 
 $ rust-parallel -j1 echo ::: hi there how are you
 hi
@@ -91,11 +90,11 @@ echo you
 EOL
 
 $ cat test | rust-parallel -j5
-are
 hi
 there
 you
 how
+are
 
 $ cat test | rust-parallel -j1
 hi
@@ -114,13 +113,13 @@ Recommend enabling debug logging for all demos to understand what is happening i
 
 ```
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args | head -1
-2023-07-02T12:18:21.941792Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, shell: false, channel_capacity: 16, disable_path_cache: false, shell_path: "/bin/bash", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
+2023-07-02T12:18:43.411867Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, shell: false, channel_capacity: 16, disable_path_cache: false, shell_path: "/bin/bash", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
 
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args:1
-2023-07-02T12:18:21.946665Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1}: rust_parallel::command: begin run
-2023-07-02T12:18:21.947013Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=63828}: rust_parallel::command: spawned child process, awaiting output
-2023-07-02T12:18:21.947708Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=63828}: rust_parallel::command: command exit status = exit status: 0
-2023-07-02T12:18:21.947742Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=63828}: rust_parallel::command: end run
+2023-07-02T12:18:43.416530Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1}: rust_parallel::command: begin run
+2023-07-02T12:18:43.416795Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=64278}: rust_parallel::command: spawned child process, awaiting output
+2023-07-02T12:18:43.417573Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=64278}: rust_parallel::command: command exit status = exit status: 0
+2023-07-02T12:18:43.417619Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=64278}: rust_parallel::command: end run
 ```
 ### Specifying command and intial arguments on command line:
 
@@ -129,31 +128,31 @@ Here `md5 -s` will be prepended to each input line to form a command like `md5 -
 ```
 $ head -100 /usr/share/dict/words | rust-parallel md5 -s | head -10
 MD5 ("A") = 7fc56270e7a70fa81a5935b72eacbe29
-MD5 ("aal") = ff45e881572ca2c987460932660d320c
-MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
-MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
-MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
-MD5 ("aa") = 4124bc0a9335c27f086f24ba207a4912
-MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
 MD5 ("a") = 0cc175b9c0f1b6a831c399e269772661
-MD5 ("Aaronic") = 0390cf1718c4f2d76f770c7c35b40c50
+MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
+MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
+MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
+MD5 ("aa") = 4124bc0a9335c27f086f24ba207a4912
+MD5 ("aal") = ff45e881572ca2c987460932660d320c
+MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
 MD5 ("aardwolf") = 66a4a1a2b442e8d218e8e99100069877
+MD5 ("Aaron") = 1c0a11cc4ddc0dbd3fa4d77232a4e22e
 ```
 
 ### Using `awk` to form complete commands:
 
 ```
 $ head -100 /usr/share/dict/words | awk {printf md5 -s %s\n, } | rust-parallel | head -10
-MD5 ("aa") = 4124bc0a9335c27f086f24ba207a4912
+MD5 ("a") = 0cc175b9c0f1b6a831c399e269772661
 MD5 ("A") = 7fc56270e7a70fa81a5935b72eacbe29
 MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
-MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
-MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
-MD5 ("a") = 0cc175b9c0f1b6a831c399e269772661
 MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
+MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
+MD5 ("aa") = 4124bc0a9335c27f086f24ba207a4912
 MD5 ("aal") = ff45e881572ca2c987460932660d320c
+MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
 MD5 ("aardwolf") = 66a4a1a2b442e8d218e8e99100069877
-MD5 ("Aaronite") = 00fde3db4e2f61e04831a968a0c13108
+MD5 ("Aaronic") = 0390cf1718c4f2d76f770c7c35b40c50
 ```
 
 ### Using as part of a shell pipeline.  
@@ -163,9 +162,9 @@ stdout and stderr from each command run are copied to stdout/stderr of the rust-
 ```
 $ head -100 /usr/share/dict/words | rust-parallel md5 -s | grep -i abba
 MD5 ("Abba") = 5fa1e1f6e07a6fea3f2bb098e90a8de2
+MD5 ("abbacy") = 08aeac72800adc98d2aba540b6195921
 MD5 ("abbacomes") = 76640eb0c929bc97d016731bfbe9a4f8
 MD5 ("Abbadide") = 7add1d6f008790fa6783bc8798d8c803
-MD5 ("abbacy") = 08aeac72800adc98d2aba540b6195921
 ```
 
 ### Working on a set of files from `find` command.  
@@ -202,14 +201,14 @@ baz
 EOL
 
 $ head -5 /usr/share/dict/words | rust-parallel -i - -i ./test echo
-aal
 A
-a
-aa
-baz
-aalii
-foo
 bar
+aal
+baz
+foo
+aa
+a
+aalii
 ```
 ### Calling a bash function.
 
@@ -231,12 +230,12 @@ doit 3
 EOL
 
 $ cat test | rust-parallel -s
+Doing it for 2
+Done with 2
 Doing it for 1
 Done with 1
 Doing it for 3
 Done with 3
-Doing it for 2
-Done with 2
 ```
 
 ### Calling a bash function commands from arguments.
@@ -251,13 +250,13 @@ $ logargs() {
 $ export -f logargs
 
 $ rust-parallel -s logargs ::: A B C ::: D E F
+logargs got B F
 logargs got A D
 logargs got B E
-logargs got C E
-logargs got B F
-logargs got A F
-logargs got A E
-logargs got C D
 logargs got B D
+logargs got A E
+logargs got A F
+logargs got C D
+logargs got C E
 logargs got C F
 ```
