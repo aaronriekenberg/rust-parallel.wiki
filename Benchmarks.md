@@ -8,15 +8,15 @@
 * Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
-## TLDR
-* rust-parallel is 1.45 times faster when the path cache is enabled (this is enabled by default)
-* rust-parallel is 1.60 times faster than xargs with 8 processes
-* rust-parallel is 13.06 times faster than GNU parallel
+## Summary
+* rust-parallel is 1.42 times faster when the path cache is enabled (this is enabled by default)
+* rust-parallel is 1.65 times faster than xargs with 8 processes
+* rust-parallel is 13.40 times faster than GNU parallel
 
 ## Versions
 ```
 $ rust-parallel -V
-rust-parallel 1.4.2
+rust-parallel 1.4.3
 
 $ parallel -V
 GNU parallel 20230622
@@ -31,24 +31,24 @@ $ hyperfine --warmup 3 \
   'seq 1 1000 | parallel echo'
 
 Benchmark 1: seq 1 1000 | rust-parallel echo
-  Time (mean ± σ):     152.8 ms ±   2.7 ms    [User: 224.4 ms, System: 741.9 ms]
-  Range (min … max):   150.5 ms … 161.6 ms    19 runs
+  Time (mean ± σ):     149.5 ms ±   1.0 ms    [User: 226.3 ms, System: 743.7 ms]
+  Range (min … max):   148.2 ms … 152.3 ms    19 runs
 
 Benchmark 2: seq 1 1000 | rust-parallel --disable-path-cache echo
-  Time (mean ± σ):     220.8 ms ±  10.1 ms    [User: 249.9 ms, System: 974.6 ms]
-  Range (min … max):   212.6 ms … 251.1 ms    13 runs
+  Time (mean ± σ):     212.3 ms ±   1.9 ms    [User: 255.2 ms, System: 991.9 ms]
+  Range (min … max):   209.4 ms … 216.8 ms    13 runs
 
 Benchmark 3: seq 1 1000 | xargs -P8 -L1 echo
-  Time (mean ± σ):     244.7 ms ±   1.3 ms    [User: 146.7 ms, System: 546.9 ms]
-  Range (min … max):   243.1 ms … 247.6 ms    12 runs
+  Time (mean ± σ):     246.1 ms ±   1.2 ms    [User: 146.9 ms, System: 549.3 ms]
+  Range (min … max):   244.5 ms … 248.1 ms    12 runs
 
 Benchmark 4: seq 1 1000 | parallel echo
-  Time (mean ± σ):      1.996 s ±  0.012 s    [User: 2.435 s, System: 3.594 s]
-  Range (min … max):    1.978 s …  2.015 s    10 runs
+  Time (mean ± σ):      2.003 s ±  0.012 s    [User: 2.458 s, System: 3.606 s]
+  Range (min … max):    1.985 s …  2.028 s    10 runs
 
 Summary
   seq 1 1000 | rust-parallel echo ran
-    1.45 ± 0.07 times faster than seq 1 1000 | rust-parallel --disable-path-cache echo
-    1.60 ± 0.03 times faster than seq 1 1000 | xargs -P8 -L1 echo
-   13.06 ± 0.25 times faster than seq 1 1000 | parallel echo
+    1.42 ± 0.02 times faster than seq 1 1000 | rust-parallel --disable-path-cache echo
+    1.65 ± 0.01 times faster than seq 1 1000 | xargs -P8 -L1 echo
+   13.40 ± 0.12 times faster than seq 1 1000 | parallel echo
 ```
