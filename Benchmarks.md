@@ -10,7 +10,7 @@
 
 ## Summary
 * rust-parallel is 1.42 times faster when the path cache is enabled (this is enabled by default)
-* rust-parallel is 1.65 times faster than xargs with 8 processes
+* rust-parallel is 1.65 times faster than xargs with 8 processes.  Note that this use of xargs does not prevent [output interleaving](https://github.com/aaronriekenberg/rust-parallel/wiki/Output-Interleaving).
 * rust-parallel is 13.36 times faster than GNU parallel
 
 ## Versions
