@@ -3,7 +3,7 @@
 
 ## Processing CSV inputs using regular expression
 
-Suppose we have an input CSV file of http method and URL, this could be used to make parallel calls with `curl`.  Here {method} and {url} are named regular expression capture groups:
+Suppose we have an input CSV file of http method and URL, this could be used to make parallel calls with `curl`.  Here `{method}` and `{url}` are named regular expression capture groups:
 
 ```
 $ cat >./test.csv <<EOL
