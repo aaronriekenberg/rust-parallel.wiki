@@ -1,6 +1,6 @@
 1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
 1. [Computation on list of files](#computation-on-list-of-files)
-1. [Rename directory of files](#rename-directory-of-files)
+1. [Rename files in directory](#rename-files-in-directory)
 1. [Compress files from find command](#compress-files-from-find-command)
 
 ## Processing CSV inputs using regular expression
@@ -31,9 +31,9 @@ $ export -f analyze_file
 $ rust-parallel --jobs 4 --shell --progress-bar --timeout-seconds $((5*60)) analyze_file ::: *.txt
 ```
 
-## Rename directory of files
+## Rename files in directory
 
-Rename all files in current directory from from `*.txt` to `*.csv`.
+Rename files in current directory from from `*.txt` to `*.csv`.
 
 `{0}` capture group is entire *.txt file name, `{1}` capture group is prefix of file name before .txt:
 
