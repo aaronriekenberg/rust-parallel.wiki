@@ -43,7 +43,7 @@ $ rust-parallel -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
 
 ## Compress files from find command
 
-Use `find` to find all files in current directory and subdirectories.  The `-0` option works nicely with `find -print0` to handle filenames with whitespace characters:
+Use `find` to find all files in current directory and subdirectories.  The `-0` option works nicely with `find -print0` to handle filenames with whitespace characters.  Call `gzip -f -k` on each file from find command:
 
 ```
 $ find . -type f -print0 | rust-parallel -0 gzip -f -k
