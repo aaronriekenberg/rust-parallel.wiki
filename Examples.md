@@ -1,7 +1,17 @@
+1. [Find largest directories](#find-largest-directories)
 1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
 1. [Computation on list of files](#computation-on-list-of-files)
 1. [Rename files in directory](#rename-files-in-directory)
 1. [Compress files from find command](#compress-files-from-find-command)
+
+
+## Find largest directories
+
+Display subdirectories at max depth 1 and display from smallest to largest disk usage with du:
+
+```
+$ find .  -maxdepth 1 -type d | rust-parallel du -sh  | sort -h
+```
 
 ## Processing CSV inputs using regular expression
 
