@@ -1,11 +1,5 @@
-#!/bin/bash -e
+## Manual for rust-parallel 1.7.1
 
-RUST_PARALLEL="./target/debug/rust-parallel"
-VERSION=$($RUST_PARALLEL -V | cut -f2 -d' ')
-
-echo "## Manual for rust-parallel $VERSION"
-
-echo '
 1. [Command line](#command-line)
 1. [Commands from arguments](#commands-from-arguments)
 1. [Parallelism](#parallelism)
@@ -16,164 +10,232 @@ echo '
 1. [Reading multiple inputs](#reading-multiple-inputs)
 1. [Regular Expression](#regular-expression)
 1. [Bash Function](#bash-function)
-'
 
-echo '## Command line'
+## Command line
+```
+$ rust-parallel --help
+Execute commands in parallel
 
-echo '```
-$ rust-parallel --help'
-$RUST_PARALLEL --help
-echo '```'
+By Aaron Riekenberg <aaron.riekenberg@gmail.com>
 
-echo '## Commands from arguments.
+https://github.com/aaronriekenberg/rust-parallel
+https://crates.io/crates/rust-parallel
+
+Usage: rust-parallel [OPTIONS] [COMMAND_AND_INITIAL_ARGUMENTS]...
+
+Arguments:
+  [COMMAND_AND_INITIAL_ARGUMENTS]...
+          Optional command and initial arguments.
+          
+          If this contains 1 or more ::: delimiters the cartesian product of arguments from all groups are run.
+
+Options:
+  -d, --discard-output <DISCARD_OUTPUT>
+          Discard output for commands
+
+          Possible values:
+          - stdout: Redirect stdout for commands to /dev/null
+          - stderr: Redirect stderr for commands to /dev/null
+          - all:    Redirect stdout and stderr for commands to /dev/null
+
+  -i, --input-file <INPUT_FILE>
+          Input file or - for stdin.  Defaults to stdin if no inputs are specified
+
+  -j, --jobs <JOBS>
+          Maximum number of commands to run in parallel, defauts to num cpus
+          
+          [default: 8]
+
+  -0, --null-separator
+          Use null separator for reading input files instead of newline
+
+  -p, --progress-bar
+          Display progress bar
+
+  -r, --regex <REGEX>
+          Apply regex pattern to inputs
+
+  -s, --shell
+          Use shell mode for running commands.
+          
+          Each command line is passed to "<shell-path> -c" as a single argument.
+
+  -t, --timeout-seconds <TIMEOUT_SECONDS>
+          Timeout seconds for running commands.  Defaults to infinite timeout if not specified
+
+      --channel-capacity <CHANNEL_CAPACITY>
+          Input and output channel capacity, defaults to num cpus * 2
+          
+          [default: 16]
+
+      --disable-path-cache
+          Disable command path cache
+
+      --shell-path <SHELL_PATH>
+          Path to shell to use for shell mode
+          
+          [default: /bin/bash]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+```
+## Commands from arguments.
 
 The `:::` separator can be used to run the [Cartesian Product](https://en.wikipedia.org/wiki/Cartesian_product) of command line arguments.  This is similar to the `:::` behavior in GNU Parallel.
-'
 
-echo '```
-$ rust-parallel echo ::: A B ::: C D ::: E F G'
-$RUST_PARALLEL echo ::: A B ::: C D ::: E F G
+```
+$ rust-parallel echo ::: A B ::: C D ::: E F G
+A C F
+A C E
+B C E
+A C G
+B C F
+A D G
+A D E
+A D F
+B C G
+B D E
+B D G
+B D F
 
-echo '
-$ rust-parallel echo hello ::: larry curly moe'
-$RUST_PARALLEL echo hello ::: larry curly moe
+$ rust-parallel echo hello ::: larry curly moe
+hello larry
+hello curly
+hello moe
 
-echo '
 # run gzip -k on all *.html files in current directory
 $ rust-parallel gzip -k ::: *.html
-```'
+```
 
-echo '
 ## Parallelism
 
 Using command line arguments we can run 5 echo commands.
 
 With `-j5` all commands run in parallel, with `-j1` commands run sequentially.
-'
 
-echo '```
-$ rust-parallel -j5 echo ::: hi there how are you'
-$RUST_PARALLEL -j5 echo ::: hi there how are you
+```
+$ rust-parallel -j5 echo ::: hi there how are you
+hi
+are
+you
+how
+there
 
-echo '
-$ rust-parallel -j1 echo ::: hi there how are you'
-$RUST_PARALLEL -j1 echo ::: hi there how are you
-
-echo '```'
-
-echo 'Exactly equivalent to above a file `test` is created with 5 echo commands and piped to stdin of `rust-parallel`.
+$ rust-parallel -j1 echo ::: hi there how are you
+hi
+there
+how
+are
+you
+```
+Exactly equivalent to above a file `test` is created with 5 echo commands and piped to stdin of `rust-parallel`.
 
 One advantage of reading input from stdin or input files is it can process much larger amounts of inputs than command line arguments.  Also this mode can be used as part of a shell pipeline.
-'
 
-echo '```
+```
 $ cat >./test <<EOL
 echo hi
 echo there
 echo how
 echo are
 echo you
-EOL'
-cat >./test<<EOL
-echo hi
-echo there
-echo how
-echo are
-echo you
 EOL
 
-echo '
-$ cat test | rust-parallel -j5'
-cat test | $RUST_PARALLEL -j5
+$ cat test | rust-parallel -j5
+hi
+there
+are
+you
+how
 
-echo '
-$ cat test | rust-parallel -j1'
-cat test | $RUST_PARALLEL -j1
-
-rm -f test
-
-echo '```'
-
-echo '## Debug logging.
+$ cat test | rust-parallel -j1
+hi
+there
+how
+are
+you
+```
+## Debug logging.
 
 Set environment variable `RUST_LOG=debug` to see debug output.
 
 This logs structured information about command line arguments and commands being run.
 
 Recommend enabling debug logging for all demos to understand what is happening in more detail.
-'
 
-echo '```
-$ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args | head -1'
-RUST_LOG=debug $RUST_PARALLEL echo ::: hi there how are you | grep command_line_args | head -1 | ansi-stripper
+```
+$ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args | head -1
+2023-08-19T14:14:09.033528Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, progress_bar: false, regex: None, shell: false, timeout_seconds: None, channel_capacity: 16, disable_path_cache: false, shell_path: "/bin/bash", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
 
-echo '
-$ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep 'command_line_args:1''
-RUST_LOG=debug $RUST_PARALLEL echo ::: hi there how are you | grep 'command_line_args:1' | ansi-stripper
-echo '```'
-
-echo '## Timeout.
+$ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args:1
+2023-08-19T14:14:09.038103Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1}: rust_parallel::command: begin run
+2023-08-19T14:14:09.038266Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=71733}: rust_parallel::command: spawned child process, awaiting completion
+2023-08-19T14:14:09.038944Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=71733}: rust_parallel::command: command exit status = exit status: 0
+2023-08-19T14:14:09.038958Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=71733}: rust_parallel::command: end run
+```
+## Timeout.
 
 The `-t` option can be used to specify a command timeout in seconds:
-'
 
-echo '```'
-
-echo '$ rust-parallel -t 0.5 sleep ::: 0 3 5'
-$RUST_PARALLEL -t 0.5 sleep ::: 0 3 5 | ansi-stripper
-
-echo '```'
-
-echo '## Progress bar.
+```
+$ rust-parallel -t 0.5 sleep ::: 0 3 5
+2023-08-19T14:14:09.544515Z  WARN rust_parallel::command: child process error command: cmd="/bin/sleep",args=["3"],line=command_line_args:1 error: timeout: deadline has elapsed
+2023-08-19T14:14:09.544521Z  WARN rust_parallel::command: child process error command: cmd="/bin/sleep",args=["5"],line=command_line_args:2 error: timeout: deadline has elapsed
+```
+## Progress bar.
 
 The `-p` option can be used to enable a graphical progress bar.
 
 This is best used for commands which are running for at least a few seconds, and which do not produce output to stdout or stderr.
 
-In the below command `-d all` is used to discard all output from commands run:'
-
-echo '```
-$ rust-parallel -d all -p sleep ::: 1 2 3'
-echo '⠤ [00:00:01] Commands Done/Total:  1/3  █████████░░░░░░░░░░░░░░░░░░ ETA 00:00:02'
-echo '```'
-
-echo '## Specifying command and initial arguments on command line:
+In the below command `-d all` is used to discard all output from commands run:
+```
+$ rust-parallel -d all -p sleep ::: 1 2 3
+⠤ [00:00:01] Commands Done/Total:  1/3  █████████░░░░░░░░░░░░░░░░░░ ETA 00:00:02
+```
+## Specifying command and initial arguments on command line:
 
 Here `md5 -s` will be prepended to each input line to form a command like `md5 -s aal`
-'
 
-echo '```
-$ head -100 /usr/share/dict/words | rust-parallel md5 -s | head -10'
-head -100 /usr/share/dict/words | $RUST_PARALLEL md5 -s | head -10
-echo '```
-'
+```
+$ head -100 /usr/share/dict/words | rust-parallel md5 -s | head -10
+MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
+MD5 ("aa") = 4124bc0a9335c27f086f24ba207a4912
+MD5 ("A") = 7fc56270e7a70fa81a5935b72eacbe29
+MD5 ("a") = 0cc175b9c0f1b6a831c399e269772661
+MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
+MD5 ("aal") = ff45e881572ca2c987460932660d320c
+MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
+MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
+MD5 ("aardwolf") = 66a4a1a2b442e8d218e8e99100069877
+MD5 ("Aaronical") = 870e7a1e963151873a3262952c1d6164
+```
 
-echo '## Reading multiple inputs.
+## Reading multiple inputs.
 
 By default `rust-parallel` reads input from stdin only.  The `-i` option can be used 1 or more times to override this behavior.  `-i -` means read from stdin, `-i ./test` means read from the file `./test`:
-'
 
-echo '```'
-echo '$ cat >./test <<EOL
-foo
-bar
-baz
-EOL'
-cat >./test <<EOL
+```
+$ cat >./test <<EOL
 foo
 bar
 baz
 EOL
 
-echo '
-$ head -5 /usr/share/dict/words | rust-parallel -i - -i ./test echo'
-head -5 /usr/share/dict/words | $RUST_PARALLEL -i - -i ./test echo
+$ head -5 /usr/share/dict/words | rust-parallel -i - -i ./test echo
+A
+aa
+bar
+foo
+a
+baz
+aalii
+aal
+```
 
-rm -f test
-
-echo '```'
-
-echo '
 ## Regular Expression
 
 Regular expressions can be specified by the `-r` or `--regex` command line argument.
@@ -181,117 +243,86 @@ Regular expressions can be specified by the `-r` or `--regex` command line argum
 Named or numbered capture groups are expanded with data values from the current input before the command is executed.
 
 In these examples using command line arguments `{url}` and `{filename}` are named capture groups.  `{0}` is a numbered capture group.
-'
 
-echo '```'
-echo -e '$ rust-parallel -r \x27(?P<url>.*),(?P<filename>.*)\x27 echo got url={url} filename={filename} ::: URL1,filename1  URL2,filename2'
-$RUST_PARALLEL -r '(?P<url>.*),(?P<filename>.*)' echo got url={url} filename={filename} ::: URL1,filename1  URL2,filename2
+```
+$ rust-parallel -r '(?P<url>.*),(?P<filename>.*)' echo got url={url} filename={filename} ::: URL1,filename1  URL2,filename2
+got url=URL2 filename=filename2
+got url=URL1 filename=filename1
 
-echo
-echo -e '$ rust-parallel -r \x27(?P<url>.*) (?P<filename>.*)\x27 echo got url={url} filename={filename} full input={0} ::: URL1 URL2 ::: filename1 filename2'
-$RUST_PARALLEL -r '(?P<url>.*) (?P<filename>.*)' echo got url={url} filename={filename} full input={0} ::: URL1 URL2 ::: filename1 filename2
-
-echo '```'
-
-echo 'In the next example input file arguments `{0}` `{1}` `{2}` `{3}` are numbered capture groups, and the input is a csv file:'
-
-echo '```'
-echo '$ cat >./test <<EOL
-foo,bar,baz
-foo2,bar2,baz2
-foo3,bar3,baz3
-EOL'
-cat >./test <<EOL
+$ rust-parallel -r '(?P<url>.*) (?P<filename>.*)' echo got url={url} filename={filename} full input={0} ::: URL1 URL2 ::: filename1 filename2
+got url=URL1 filename=filename2 full input=URL1 filename2
+got url=URL1 filename=filename1 full input=URL1 filename1
+got url=URL2 filename=filename1 full input=URL2 filename1
+got url=URL2 filename=filename2 full input=URL2 filename2
+```
+In the next example input file arguments `{0}` `{1}` `{2}` `{3}` are numbered capture groups, and the input is a csv file:
+```
+$ cat >./test <<EOL
 foo,bar,baz
 foo2,bar2,baz2
 foo3,bar3,baz3
 EOL
 
-echo
-echo -e '$ cat test | rust-parallel -r \x27(.*),(.*),(.*)\x27 echo got arg1={1} arg2={2} arg3={3} full input={0}'
-cat test | $RUST_PARALLEL -r '(.*),(.*),(.*)' echo got arg1={1} arg2={2} arg3={3} full input={0}
-
-echo '```'
-
-rm -f test
-
-echo '## Bash Function
+$ cat test | rust-parallel -r '(.*),(.*),(.*)' echo got arg1={1} arg2={2} arg3={3} full input={0}
+got arg1=foo arg2=bar arg3=baz full input=foo,bar,baz
+got arg1=foo2 arg2=bar2 arg3=baz2 full input=foo2,bar2,baz2
+got arg1=foo3 arg2=bar3 arg3=baz3 full input=foo3,bar3,baz3
+```
+## Bash Function
 
 Use `-s` shell mode to invoke an arbitrary bash function.
 
-Similar to normal commands bash functions can be called using stdin, input files, or from command line arguments.'
-
-echo '### Function Setup
+Similar to normal commands bash functions can be called using stdin, input files, or from command line arguments.
+### Function Setup
 
 Define a bash fuction `logargs` that logs all arguments and make visible with `export -f`:
-'
 
-echo '```'
-
-echo '$ logargs() {
-  echo "logargs got $@"
-}'
-logargs() {
+```
+$ logargs() {
   echo "logargs got $@"
 }
 
-echo '
-$ export -f logargs'
-export -f logargs
+$ export -f logargs
+```
+### Demo of command line arguments:
 
-echo '```'
-
-echo '### Demo of command line arguments:
-'
-
-echo '```
-$ rust-parallel -s logargs ::: A B C ::: D E F'
-$RUST_PARALLEL -s logargs ::: A B C ::: D E F
-
-echo '```'
-
-echo '### Demo of function and command line arguments from stdin:'
-
-echo '```
+```
+$ rust-parallel -s logargs ::: A B C ::: D E F
+logargs got B D
+logargs got A E
+logargs got B F
+logargs got C D
+logargs got A F
+logargs got C E
+logargs got B E
+logargs got A D
+logargs got C F
+```
+### Demo of function and command line arguments from stdin:
+```
 $ cat >./test <<EOL
-logargs hello alice
-logargs hello bob
-logargs hello charlie
-EOL'
-cat >./test <<EOL
 logargs hello alice
 logargs hello bob
 logargs hello charlie
 EOL
 
-echo '
-$ cat test | rust-parallel -s'
+$ cat test | rust-parallel -s
+logargs got hello alice
+logargs got hello charlie
+logargs got hello bob
+```
 
-cat test | $RUST_PARALLEL -s
-rm -f test
-
-echo '```
-'
-
-echo '### Demo of function and initial arguments on command line, additional arguments from stdin:'
-
-echo '```
+### Demo of function and initial arguments on command line, additional arguments from stdin:
+```
 $ cat >./test <<EOL
-alice
-bob
-charlie
-EOL'
-cat >./test <<EOL
 alice
 bob
 charlie
 EOL
 
-echo '
-$ cat test | rust-parallel -s logargs hello'
+$ cat test | rust-parallel -s logargs hello
+logargs got hello alice
+logargs got hello bob
+logargs got hello charlie
+```
 
-cat test | $RUST_PARALLEL -s logargs hello
-rm -f test
-
-echo '```
-'
