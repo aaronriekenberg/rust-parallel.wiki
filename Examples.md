@@ -32,7 +32,7 @@ $ rust-parallel --jobs 4 --shell --progress-bar --timeout-seconds $((5*60)) anal
 
 ## Rename directory of files
 
-Rename all files in current directory from from *.txt to *.csv.
+Rename all files in current directory from from `*.txt` to `*.csv`.
 
 `{0}` capture group is entire *.txt file name, `{1}` capture group is prefix of file name before .txt:
 
