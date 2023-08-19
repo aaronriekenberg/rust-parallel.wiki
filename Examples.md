@@ -13,6 +13,14 @@ Display subdirectories at max depth 1 and display from smallest to largest disk 
 $ find .  -maxdepth 1 -type d | rust-parallel du -sh  | sort -h
 ```
 
+## Running diff on all files in 2 directories
+
+Suppose we have two directories `dir1` and `dir2` within the current directory.  This command finds all files within `dir1` and diffs with the  same path in `dir2`.  Since `-s` shell mode is used, the entire quoted string is run with `bash` as a single command:
+
+```
+$ find dir1/* -type f | rust-parallel -s -r '^[^/]*\/(.*)$' 'echo diffing {1} ; diff --color=always dir1/{1} dir2/{1} ; echo diff {1} returned $? '
+```
+
 ## Processing CSV inputs using regular expression
 
 Suppose we have an input CSV file of http method and URL, this could be used to make parallel calls with `curl`.  Here `{method}` and `{url}` are named regular expression capture groups, `-j3` is maximum 3 parallel jobs, `-t5` is a 5 second timeout:
