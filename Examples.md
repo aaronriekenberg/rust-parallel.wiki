@@ -10,3 +10,18 @@ POST,http://example.com/endpoint3
 EOL
 
 $ cat test | rust-parallel -r '(?P<method>.*),(?P<url>.*)' curl -X {method} {url}
+```
+
+## Doing computation on list of files
+
+Suppose we have a bash function `analyze_file` and a list of *.txt files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` 
+
+```
+$ analyze_file() {
+  # do some expensive analysis of file $1 parameter
+}
+
+$ export -f analyze_file
+
+$ rust-parallel --jobs 4 --shell --progress-bar --timeout-seconds $((5*60)) analyze_file ::: *.txt
+```
