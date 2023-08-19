@@ -23,9 +23,7 @@ This command finds all files within `dir1` and diffs with the  same path in `dir
 Since `-s` shell mode is used, the entire quoted string is run with `bash` as a single command.  The `-r` regular expression extracts everything after the first `/` character into the `{1}` capture group:
 
 ```
-$ export DIR1=dir1
-$ export DIR2=dir2
-$ find $DIR1 -type f | rust-parallel -s -r '^[^/]*\/(.*)$' 'echo diffing {1} ; diff --color=always $DIR1/{1} $DIR2/{1} ; echo diff {1} returned $? '
+$ find dir1 -type f | rust-parallel -s -r '^[^/]*\/(.*)$' 'echo diffing {1} ; diff --color=always dir1/{1} dir2/{1} ; echo diff {1} returned $? '
 ```
 
 ## Processing CSV inputs using regular expression
