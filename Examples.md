@@ -1,6 +1,7 @@
 1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
 1. [Computation on list of files](#computation-on-list-of-files)
 1. [Rename directory of files](#rename-directory-of-files)
+1. [Compress files from find command](#compress-files-from-find-command)
 
 ## Processing CSV inputs using regular expression
 
@@ -38,4 +39,12 @@ Rename all files in current directory from from `*.txt` to `*.csv`.
 
 ```
 $ rust-parallel -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
+```
+
+## Compress files from find command
+
+The `-0` option works nicely with `find -print0` to handle filenames with whitespace characters:
+
+```
+$ find testdir -type f -print0 | rust-parallel -0 gzip -f -k
 ```
