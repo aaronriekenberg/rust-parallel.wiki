@@ -46,5 +46,5 @@ $ rust-parallel -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
 Use `find` to find all files in current directory and subdirectories.  The `-0` option works nicely with `find -print0` to handle filenames with whitespace characters:
 
 ```
-$ find testdir -type f -print0 | rust-parallel -0 gzip -f -k
+$ find . -type f -print0 | rust-parallel -0 gzip -f -k
 ```
