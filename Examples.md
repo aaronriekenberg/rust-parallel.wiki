@@ -12,7 +12,7 @@ PUT,http://example.com/endpoint2
 POST,http://example.com/endpoint3
 EOL
 
-$ cat test | rust-parallel -r '(?P<method>.*),(?P<url>.*)' curl -X {method} {url}
+$ cat test.csv | rust-parallel -r '(?P<method>.*),(?P<url>.*)' curl -X {method} {url}
 ```
 
 ## Computation on list of files
