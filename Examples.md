@@ -7,7 +7,7 @@
 
 ## Find largest directories
 
-Display subdirectories at max depth 1 and display from smallest to largest disk usage with du:
+Display subdirectories at max depth 1 and display from smallest to largest disk usage with `du`:
 
 ```
 $ find .  -maxdepth 1 -type d | rust-parallel du -sh  | sort -h
