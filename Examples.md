@@ -19,7 +19,7 @@ $ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' -t 5 curl -X
 
 ## Computation on list of files
 
-Suppose we have a bash function `analyze_file` and a list of *.txt files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` 
+Suppose we have a bash function `analyze_file` and a list of `*.txt` files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` 
 
 ```
 $ analyze_file() {
@@ -43,7 +43,7 @@ $ rust-parallel -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
 
 ## Compress files from find command
 
-The `-0` option works nicely with `find -print0` to handle filenames with whitespace characters:
+Use `find` to find all files in current directory and subdirectories.  The `-0` option works nicely with `find -print0` to handle filenames with whitespace characters:
 
 ```
 $ find testdir -type f -print0 | rust-parallel -0 gzip -f -k
