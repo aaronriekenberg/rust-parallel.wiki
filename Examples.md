@@ -20,7 +20,7 @@ Suppose we have two directories `dir1` and `dir2` within the current directory.
 
 This command finds all files within `dir1` and diffs with the  same path in `dir2`.  
 
-Since `-s` shell mode is used, the entire quoted string is run with `bash` as a single command.  The regular expression extracts everything after the first `/` character into the `{1}` capture group:
+Since `-s` shell mode is used, the entire quoted string is run with `bash` as a single command.  The `-r` regular expression extracts everything after the first `/` character into the `{1}` capture group:
 
 ```
 $ find dir1/* -type f | rust-parallel -s -r '^[^/]*\/(.*)$' 'echo diffing {1} ; diff --color=always dir1/{1} dir2/{1} ; echo diff {1} returned $? '
