@@ -1,3 +1,6 @@
+1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
+1. [Computation on list of files](#computation-on-list-of-files)
+
 ## Processing CSV inputs using regular expression
 
 Suppose we have an input CSV file of http method and URL, this could be used to make parallel calls with `curl`.  Here {method} and {url} are named regular expression capture groups:
@@ -12,7 +15,7 @@ EOL
 $ cat test | rust-parallel -r '(?P<method>.*),(?P<url>.*)' curl -X {method} {url}
 ```
 
-## Doing computation on list of files
+## Computation on list of files
 
 Suppose we have a bash function `analyze_file` and a list of *.txt files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` 
 
