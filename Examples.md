@@ -3,7 +3,7 @@
 
 ## Processing CSV inputs using regular expression
 
-Suppose we have an input CSV file of http method and URL, this could be used to make parallel calls with `curl`.  Here `{method}` and `{url}` are named regular expression capture groups:
+Suppose we have an input CSV file of http method and URL, this could be used to make parallel calls with `curl`.  Here `{method}` and `{url}` are named regular expression capture groups, `-t 5` is a 5 second timeout:
 
 ```
 $ cat >./test.csv <<EOL
@@ -12,7 +12,7 @@ PUT,http://example.com/endpoint2
 POST,http://example.com/endpoint3
 EOL
 
-$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' --timeout-seconds 5 curl -X {method} {url}
+$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' -t 5 curl -X {method} {url}
 ```
 
 ## Computation on list of files
