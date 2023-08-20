@@ -42,7 +42,7 @@ $ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' -j3 -t5 curl
 
 ## Computation on list of files
 
-Suppose we have a bash function `analyze_file` and a list of `*.txt` files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` to kill the job if not finished after 5 minutes. 
+Suppose we have a bash function `analyze_file` and a list of `*.txt` files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` to kill each job if not finished after 5 minutes. 
 
 ```
 $ analyze_file() {
