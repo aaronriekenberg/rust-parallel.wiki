@@ -1,6 +1,7 @@
 1. [Find largest directories](#find-largest-directories)
 1. [Running diff on all files in 2 directories](#running-diff-on-all-files-in-2-directories)
 1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
+1. [Convert CSV input to json with regex](#convert-csv-input-to-json-with-regex)
 1. [Computation on list of files](#computation-on-list-of-files)
 1. [Rename files in directory](#rename-files-in-directory)
 1. [Compress files from find command](#compress-files-from-find-command)
@@ -38,6 +39,20 @@ POST,http://example.com/endpoint3
 EOL
 
 $ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' -j3 -t5 curl -X {method} {url}
+```
+
+## Convert CSV input to json with regex
+
+Regular expressions may be nested inside json structures, for example:
+
+```
+$ cat >./test.csv <<EOL
+GET,http://example.com/endpoint1
+PUT,http://example.com/endpoint2
+POST,http://example.com/endpoint3
+EOL
+
+$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' echo '{"method":"{method}","url":"{url}","id":12345}'
 ```
 
 ## Computation on list of files
