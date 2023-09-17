@@ -1,7 +1,6 @@
 1. [Find largest directories](#find-largest-directories)
 1. [Running diff on all files in 2 directories](#running-diff-on-all-files-in-2-directories)
 1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
-1. [Convert CSV input to json with regex](#convert-csv-input-to-json-with-regex)
 1. [Computation on list of files](#computation-on-list-of-files)
 1. [Rename files in directory](#rename-files-in-directory)
 1. [Compress files from find command](#compress-files-from-find-command)
@@ -29,30 +28,16 @@ $ find dir1 -type f | rust-parallel -s -r '^[^/]*\/(.*)$' 'echo diffing {1} ; di
 
 ## Processing CSV inputs using regular expression
 
-Suppose we have an input CSV file of http method and URL, this could be used to make parallel calls with `curl`.  Here `{method}` and `{url}` are named regular expression capture groups, `-j3` is maximum 3 parallel jobs, `-t5` is a 5 second timeout:
+Suppose we have an input CSV file of http method, URL, and identifier.  Below could be used to make parallel calls with `curl` including a json body.  Here `{method}`, `{url}`, and `{id}` are named regular expression capture groups, `-j3` is maximum 3 parallel jobs, `-t5` is a 5 second timeout:
 
 ```
 $ cat >./test.csv <<EOL
-GET,http://example.com/endpoint1
-PUT,http://example.com/endpoint2
-POST,http://example.com/endpoint3
+GET,http://example.com/endpoint1,1234
+PUT,http://example.com/endpoint2,2345
+POST,http://example.com/endpoint3,3456
 EOL
 
-$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' -j3 -t5 curl -X {method} {url}
-```
-
-## Convert CSV input to json with regex
-
-Regular expression capture groups may be nested inside json structures, for example:
-
-```
-$ cat >./test.csv <<EOL
-GET,http://example.com/endpoint1
-PUT,http://example.com/endpoint2
-POST,http://example.com/endpoint3
-EOL
-
-$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' echo '{"method":"{method}","url":"{url}","id":12345}'
+$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*),(?P<id>.*)' -j3 -t5 curl -X {method} {url} -d {"identifier":{id}}
 ```
 
 ## Computation on list of files
