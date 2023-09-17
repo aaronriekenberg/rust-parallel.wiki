@@ -43,7 +43,7 @@ $ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*)' -j3 -t5 curl
 
 ## Convert CSV input to json with regex
 
-Regular expressions may be nested inside json structures, for example:
+Regular expression capture groups may be nested inside json structures, for example:
 
 ```
 $ cat >./test.csv <<EOL
