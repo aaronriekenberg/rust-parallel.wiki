@@ -37,7 +37,7 @@ PUT,http://example.com/endpoint2,2345
 POST,http://example.com/endpoint3,3456
 EOL
 
-$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*),(?P<id>.*)' -j3 -t5 curl -X {method} {url} -d {"identifier":{id}}
+$ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*),(?P<id>.*)' -j3 -t5 curl -X {method} {url} -d '{"identifier":{id},"operation":"{method}"}'
 ```
 
 ## Computation on list of files
