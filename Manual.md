@@ -11,6 +11,7 @@
 1. [Reading multiple inputs](#reading-multiple-inputs)
 1. [Regular Expression](#regular-expression)
 1. [Bash Function](#bash-function)
+1. [Shell Commands](#shell-commands)
 
 ## Command line
 ```
@@ -89,23 +90,23 @@ The `:::` separator can be used to run the [Cartesian Product](https://en.wikipe
 
 ```
 $ rust-parallel echo ::: A B ::: C D ::: E F G
-A C G
-A D G
 A C E
-B C E
-A C F
 B C F
-A D F
+A C G
 A D E
-B D G
-B C G
+A C F
+A D F
+B C E
+A D G
 B D E
+B C G
+B D G
 B D F
 
 $ rust-parallel echo hello ::: larry curly moe
-hello larry
 hello curly
 hello moe
+hello larry
 
 # run gzip -k on all *.html files in current directory
 $ rust-parallel gzip -k ::: *.html
@@ -126,8 +127,8 @@ EOL
 
 $ cat test | rust-parallel
 hi
-are
 there
+are
 you
 how
 ```
@@ -145,10 +146,10 @@ With `-j1` all jobs run sequentially.
 ```
 $ rust-parallel -j5 echo ::: hi there how are you
 are
+there
 how
 you
 hi
-there
 
 $ rust-parallel -j1 echo ::: hi there how are you
 hi
@@ -167,13 +168,13 @@ Recommend enabling debug logging for all examples to understand what is happenin
 
 ```
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args | head -1
-2023-09-24T11:06:57.511368Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, progress_bar: false, regex: None, shell: false, timeout_seconds: None, channel_capacity: 16, disable_path_cache: false, shell_path: "/bin/bash", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
+2023-09-24T11:25:00.439975Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, progress_bar: false, regex: None, shell: false, timeout_seconds: None, channel_capacity: 16, disable_path_cache: false, shell_path: "/bin/bash", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
 
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args:1
-2023-09-24T11:06:57.515800Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1}: rust_parallel::command: begin run
-2023-09-24T11:06:57.515942Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=10686}: rust_parallel::command: spawned child process, awaiting completion
-2023-09-24T11:06:57.516679Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=10686}: rust_parallel::command: command exit status = exit status: 0
-2023-09-24T11:06:57.516690Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=10686}: rust_parallel::command: end run
+2023-09-24T11:25:00.444867Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1}: rust_parallel::command: begin run
+2023-09-24T11:25:00.445019Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=13243}: rust_parallel::command: spawned child process, awaiting completion
+2023-09-24T11:25:00.445864Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=13243}: rust_parallel::command: command exit status = exit status: 0
+2023-09-24T11:25:00.445879Z DEBUG Command::run{cmd="/bin/echo" args=["there"] line=command_line_args:1 child_pid=13243}: rust_parallel::command: end run
 ```
 ## Timeout.
 
@@ -181,8 +182,8 @@ The `-t` option can be used to specify a command timeout in seconds:
 
 ```
 $ rust-parallel -t 0.5 sleep ::: 0 3 5
-2023-09-24T11:06:58.021802Z  WARN rust_parallel::command: child process error command: cmd="/bin/sleep",args=["3"],line=command_line_args:1 error: timeout: deadline has elapsed
-2023-09-24T11:06:58.022123Z  WARN rust_parallel::command: child process error command: cmd="/bin/sleep",args=["5"],line=command_line_args:2 error: timeout: deadline has elapsed
+2023-09-24T11:25:00.951632Z  WARN rust_parallel::command: child process error command: cmd="/bin/sleep",args=["5"],line=command_line_args:2 error: timeout: deadline has elapsed
+2023-09-24T11:25:00.951637Z  WARN rust_parallel::command: child process error command: cmd="/bin/sleep",args=["3"],line=command_line_args:1 error: timeout: deadline has elapsed
 ```
 ## Progress bar.
 
@@ -201,16 +202,16 @@ Here `md5 -s` will be prepended to each input line to form a command like `md5 -
 
 ```
 $ head -100 /usr/share/dict/words | rust-parallel md5 -s | head -10
-MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
-MD5 ("A") = 7fc56270e7a70fa81a5935b72eacbe29
-MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
-MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
-MD5 ("aal") = ff45e881572ca2c987460932660d320c
 MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
+MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
 MD5 ("a") = 0cc175b9c0f1b6a831c399e269772661
 MD5 ("aa") = 4124bc0a9335c27f086f24ba207a4912
-MD5 ("Aaron") = 1c0a11cc4ddc0dbd3fa4d77232a4e22e
+MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
+MD5 ("aal") = ff45e881572ca2c987460932660d320c
+MD5 ("A") = 7fc56270e7a70fa81a5935b72eacbe29
+MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
 MD5 ("Aaronic") = 0390cf1718c4f2d76f770c7c35b40c50
+MD5 ("aardwolf") = 66a4a1a2b442e8d218e8e99100069877
 ```
 
 ## Reading multiple inputs.
@@ -225,14 +226,14 @@ baz
 EOL
 
 $ head -5 /usr/share/dict/words | rust-parallel -i - -i ./test echo
+aa
 A
-foo
+baz
+aal
 a
 bar
-baz
+foo
 aalii
-aal
-aa
 ```
 
 ## Regular Expression
@@ -251,10 +252,10 @@ got url=URL1 filename=filename1
 got url=URL2 filename=filename2
 
 $ rust-parallel -r '(?P<url>.*) (?P<filename>.*)' echo got url={url} filename={filename} full input={0} ::: URL1 URL2 ::: filename1 filename2
-got url=URL1 filename=filename2 full input=URL1 filename2
 got url=URL1 filename=filename1 full input=URL1 filename1
 got url=URL2 filename=filename1 full input=URL2 filename1
 got url=URL2 filename=filename2 full input=URL2 filename2
+got url=URL1 filename=filename2 full input=URL1 filename2
 ```
 ### Numbered Capture Groups
 
@@ -267,8 +268,8 @@ foo3,bar3,baz3
 EOL
 
 $ cat test | rust-parallel -r '(.*),(.*),(.*)' echo got arg1={1} arg2={2} arg3={3} full input={0}
-got arg1=foo arg2=bar arg3=baz full input=foo,bar,baz
 got arg1=foo2 arg2=bar2 arg3=baz2 full input=foo2,bar2,baz2
+got arg1=foo arg2=bar arg3=baz full input=foo,bar,baz
 got arg1=foo3 arg2=bar3 arg3=baz3 full input=foo3,bar3,baz3
 ```
 ### Capture Group Special Characters
@@ -284,9 +285,9 @@ $ cat >./test <<EOL
 EOL
 
 $ cat test | rust-parallel -r '(.*),(.*),(.*)' echo '{"one":{1},"two":{2},"nested_object":{"three":{3}}}'
-{"one":1,"two":2,"nested_object":{"three":3}}
-{"one":7,"two":8,"nested_object":{"three":9}}
 {"one":4,"two":5,"nested_object":{"three":6}}
+{"one":7,"two":8,"nested_object":{"three":9}}
+{"one":1,"two":2,"nested_object":{"three":3}}
 ```
 ## Bash Function
 
@@ -308,14 +309,14 @@ $ export -f logargs
 
 ```
 $ rust-parallel -s logargs ::: A B C ::: D E F
-logargs got A E
-logargs got A F
 logargs got A D
-logargs got B F
-logargs got B E
-logargs got C D
+logargs got A E
 logargs got B D
+logargs got B E
+logargs got B F
+logargs got A F
 logargs got C E
+logargs got C D
 logargs got C F
 ```
 ### Demo of function and command line arguments from stdin:
@@ -346,3 +347,14 @@ logargs got hello bob
 logargs got hello charlie
 ```
 
+## Shell Commands
+
+Shell commands can be written using `-s` shell mode.
+
+Multiline commands can be written using `;`.  Environment variables, `$` characters, nested commands and much more are possible:
+
+$ rust-parallel -r '(?P<arg1>.*) (?P<arg2>.*)' 'FOO={arg1}; BAR={arg2}; echo "FOO = $FOO, BAR = $BAR, shell pid = $$, date = $(date)"' ::: A B ::: C D
+FOO = A, BAR = D, shell pid = 13415, date = Sun Sep 24 06:25:01 CDT 2023
+FOO = A, BAR = C, shell pid = 13414, date = Sun Sep 24 06:25:01 CDT 2023
+FOO = B, BAR = D, shell pid = 13417, date = Sun Sep 24 06:25:01 CDT 2023
+FOO = B, BAR = C, shell pid = 13416, date = Sun Sep 24 06:25:01 CDT 2023
