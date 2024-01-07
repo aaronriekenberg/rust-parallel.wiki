@@ -1,7 +1,7 @@
 ## Test System
 * 15-inch Macbook Air M2, 2023 (my personal laptop)
 * `rust-parallel` uses 8 parallel jobs by default on this machine
-* MacOS 14.2
+* MacOS 14.2.1
 
 ## Test Setup
 * Run `echo` on 1000 strings `1` to `1000`
