@@ -30,6 +30,7 @@ Suppose we have a bash function `analyze_file` and a list of `*.txt` files to an
 
 ```
 $ analyze_file() {
+  echo "in analyze_file file = $1"
   # do some expensive analysis of file $1 parameter
 }
 
