@@ -1,8 +1,8 @@
 1. [Find largest directories](#find-largest-directories)
 1. [Rename files in directory](#rename-files-in-directory)
+1. [Computation on list of files](#computation-on-list-of-files)
 1. [Running diff on all files in 2 directories](#running-diff-on-all-files-in-2-directories)
 1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
-1. [Computation on list of files](#computation-on-list-of-files)
 1. [Compress files from find command](#compress-files-from-find-command)
 
 
@@ -22,6 +22,20 @@ Rename files in current directory from from `*.txt` to `*.csv`.
 
 ```
 $ rust-parallel -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
+```
+
+## Computation on list of files
+
+Suppose we have a bash function `analyze_file` and a list of `*.txt` files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` to kill each job if not finished after 5 minutes. 
+
+```
+$ analyze_file() {
+  # do some expensive analysis of file $1 parameter
+}
+
+$ export -f analyze_file
+
+$ rust-parallel --jobs 4 --shell --progress-bar --timeout-seconds $((5*60)) analyze_file ::: *.txt
 ```
 
 ## Running diff on all files in 2 directories
@@ -48,20 +62,6 @@ POST,http://example.com/endpoint3,3456
 EOL
 
 $ cat test.csv | rust-parallel --regex '(?P<method>.*),(?P<url>.*),(?P<id>.*)' -j3 -t5 curl -X {method} {url} -d '{"identifier":{id},"operation":"{method}"}'
-```
-
-## Computation on list of files
-
-Suppose we have a bash function `analyze_file` and a list of `*.txt` files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` to kill each job if not finished after 5 minutes. 
-
-```
-$ analyze_file() {
-  # do some expensive analysis of file $1 parameter
-}
-
-$ export -f analyze_file
-
-$ rust-parallel --jobs 4 --shell --progress-bar --timeout-seconds $((5*60)) analyze_file ::: *.txt
 ```
 
 ## Compress files from find command
