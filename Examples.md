@@ -24,6 +24,12 @@ Rename files in current directory from from `*.txt` to `*.csv`.
 $ rust-parallel -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
 ```
 
+Use `--dry-run` to just log commands that would be executed:
+
+```
+$ rust-parallel --dry-run -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
+```
+
 ## Computation on list of files
 
 Suppose we have a bash function `analyze_file` and a list of `*.txt` files to analyze in current directory.  This example uses `--jobs 4` to control max parallel jobs, `--shell` to call a bash function, `--progress-bar` to display a graphical progress bar, and `--timeout-seconds` to kill each job if not finished after 5 minutes. 
