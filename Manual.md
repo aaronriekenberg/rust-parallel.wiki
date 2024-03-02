@@ -117,22 +117,22 @@ The `:::` separator can be used to run the [Cartesian Product](https://en.wikipe
 
 ```
 $ rust-parallel echo ::: A B ::: C D ::: E F G
-A C F
-A C G
 A D E
-A C E
-A D G
-A D F
+A C F
 B C E
+A D F
+A C E
 B C F
-B D F
-B C G
-B D G
+A D G
+A C G
 B D E
+B C G
+B D F
+B D G
 
 $ rust-parallel echo hello ::: larry curly moe
-hello moe
 hello larry
+hello moe
 hello curly
 
 # run gzip -k on all *.html files in current directory
@@ -154,10 +154,10 @@ EOL
 
 $ cat test | rust-parallel
 hi
-are
 how
-there
 you
+there
+are
 ```
 
 ## Parallelism
@@ -172,11 +172,11 @@ With `-j1` all jobs run sequentially.
 
 ```
 $ rust-parallel -j5 echo ::: hi there how are you
-there
 hi
-you
 how
 are
+you
+there
 
 $ rust-parallel -j1 echo ::: hi there how are you
 hi
@@ -195,11 +195,11 @@ No commands are actually run - this is useful for testing before running a job.
 
 ```
 $ rust-parallel --dry-run echo ::: hi there how are you
-2024-03-02T21:46:24.269220Z  INFO rust_parallel::command: cmd="/bin/echo",args=["hi"],line=command_line_args:1
-2024-03-02T21:46:24.269240Z  INFO rust_parallel::command: cmd="/bin/echo",args=["there"],line=command_line_args:2
-2024-03-02T21:46:24.269248Z  INFO rust_parallel::command: cmd="/bin/echo",args=["how"],line=command_line_args:3
-2024-03-02T21:46:24.269254Z  INFO rust_parallel::command: cmd="/bin/echo",args=["are"],line=command_line_args:4
-2024-03-02T21:46:24.269259Z  INFO rust_parallel::command: cmd="/bin/echo",args=["you"],line=command_line_args:5
+2024-03-02T21:47:35.193985Z  INFO rust_parallel::command: cmd="/bin/echo",args=["hi"],line=command_line_args:1
+2024-03-02T21:47:35.194005Z  INFO rust_parallel::command: cmd="/bin/echo",args=["there"],line=command_line_args:2
+2024-03-02T21:47:35.194013Z  INFO rust_parallel::command: cmd="/bin/echo",args=["how"],line=command_line_args:3
+2024-03-02T21:47:35.194019Z  INFO rust_parallel::command: cmd="/bin/echo",args=["are"],line=command_line_args:4
+2024-03-02T21:47:35.194025Z  INFO rust_parallel::command: cmd="/bin/echo",args=["you"],line=command_line_args:5
 ```
 ## Debug logging.
 
@@ -211,21 +211,21 @@ Recommend enabling debug logging for all examples to understand what is happenin
 
 ```
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args | head -1
-2024-03-02T21:46:24.272073Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, progress_bar: false, regex: None, shell: false, timeout_seconds: None, channel_capacity: 16, disable_path_cache: false, dry_run: false, exit_on_error: false, no_run_if_empty: false, shell_path: "/bin/bash", shell_argument: "-c", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
+2024-03-02T21:47:35.197288Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, progress_bar: false, regex: None, shell: false, timeout_seconds: None, channel_capacity: 16, disable_path_cache: false, dry_run: false, exit_on_error: false, no_run_if_empty: false, shell_path: "/bin/bash", shell_argument: "-c", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
 
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args:1
-2024-03-02T21:46:24.276910Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1}: rust_parallel::command: begin run
-2024-03-02T21:46:24.277071Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=58730}: rust_parallel::command: spawned child process, awaiting completion
-2024-03-02T21:46:24.278209Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=58730}: rust_parallel::command: command exit status = exit status: 0
-2024-03-02T21:46:24.278219Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=58730}: rust_parallel::command: end run
+2024-03-02T21:47:35.202187Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1}: rust_parallel::command: begin run
+2024-03-02T21:47:35.202334Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=59020}: rust_parallel::command: spawned child process, awaiting completion
+2024-03-02T21:47:35.203208Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=59020}: rust_parallel::command: command exit status = exit status: 0
+2024-03-02T21:47:35.203220Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=59020}: rust_parallel::command: end run
 ```
 ## Error handling.
 
 The following are considered command failures and error will be logged:
-* Command exits with non-0 status
 * Spawn error
-* I/O error
 * Timeout
+* I/O error
+* Command exits with non-0 status
 
 By default rust-parallel runs all commands even if failures occur.
 
@@ -235,13 +235,13 @@ Here we try to use `cat` to show non-existing files `A`, `B`, and `C`, so each c
 
 ```
 $ rust-parallel cat ::: A B C
-cat: C: No such file or directory
-2024-03-02T21:46:24.282095Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["C"],line=command_line_args:3 exit_status=1
-cat: A: No such file or directory
-2024-03-02T21:46:24.282151Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],line=command_line_args:1 exit_status=1
 cat: B: No such file or directory
-2024-03-02T21:46:24.282197Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["B"],line=command_line_args:2 exit_status=1
-2024-03-02T21:46:24.282222Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=3 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=3
+2024-03-02T21:47:35.207448Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["B"],line=command_line_args:2 exit_status=1
+cat: A: No such file or directory
+2024-03-02T21:47:35.207508Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],line=command_line_args:1 exit_status=1
+cat: C: No such file or directory
+2024-03-02T21:47:35.207560Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["C"],line=command_line_args:3 exit_status=1
+2024-03-02T21:47:35.207586Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=3 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=3
 
 $ echo $?
 1
@@ -251,25 +251,25 @@ The `--exit-on-error` option can be used to exit after one command fails.
 rust-parallel waits for in-progress commands to finish before exiting and then exits with status 1.
 ```
 $ head -100 /usr/share/dict/words | rust-parallel --exit-on-error cat
-cat: aardvark: No such file or directory
-2024-03-02T21:46:24.286680Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardvark"],line=stdin:8 exit_status=1
-cat: aalii: No such file or directory
-2024-03-02T21:46:24.286929Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aalii"],line=stdin:5 exit_status=1
-cat: a: No such file or directory
-2024-03-02T21:46:24.287051Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["a"],line=stdin:2 exit_status=1
-cat: aam: No such file or directory
-2024-03-02T21:46:24.287160Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aam"],line=stdin:6 exit_status=1
-cat: Aani: No such file or directory
-2024-03-02T21:46:24.287239Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["Aani"],line=stdin:7 exit_status=1
 cat: A: No such file or directory
-2024-03-02T21:46:24.287353Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],line=stdin:1 exit_status=1
+2024-03-02T21:47:35.212131Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],line=stdin:1 exit_status=1
+cat: aardvark: No such file or directory
+2024-03-02T21:47:35.212294Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardvark"],line=stdin:8 exit_status=1
+cat: aam: No such file or directory
+2024-03-02T21:47:35.212417Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aam"],line=stdin:6 exit_status=1
 cat: aal: No such file or directory
-2024-03-02T21:46:24.287433Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aal"],line=stdin:4 exit_status=1
+2024-03-02T21:47:35.212543Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aal"],line=stdin:4 exit_status=1
+cat: Aani: No such file or directory
+2024-03-02T21:47:35.212634Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["Aani"],line=stdin:7 exit_status=1
+cat: aalii: No such file or directory
+2024-03-02T21:47:35.212718Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aalii"],line=stdin:5 exit_status=1
+cat: a: No such file or directory
+2024-03-02T21:47:35.212788Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["a"],line=stdin:2 exit_status=1
 cat: aa: No such file or directory
-2024-03-02T21:46:24.287520Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aa"],line=stdin:3 exit_status=1
+2024-03-02T21:47:35.212843Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aa"],line=stdin:3 exit_status=1
 cat: aardwolf: No such file or directory
-2024-03-02T21:46:24.287571Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardwolf"],line=stdin:9 exit_status=1
-2024-03-02T21:46:24.287904Z ERROR rust_parallel: fatal error in main: command failures: commands_run=9 total_failures=9 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=9
+2024-03-02T21:47:35.213262Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardwolf"],line=stdin:9 exit_status=1
+2024-03-02T21:47:35.213295Z ERROR rust_parallel: fatal error in main: command failures: commands_run=9 total_failures=9 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=9
 
 $ echo $?
 1
@@ -281,9 +281,9 @@ The `-t` option can be used to specify a command timeout in seconds.  If any com
 
 ```
 $ rust-parallel -t 0.5 sleep ::: 0 3 5
-2024-03-02T21:46:24.793297Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["3"],line=command_line_args:2 error: timeout: deadline has elapsed
-2024-03-02T21:46:24.793296Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["5"],line=command_line_args:3 error: timeout: deadline has elapsed
-2024-03-02T21:46:24.793973Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=2 spawn_errors=0 timeouts=2 io_errors=0 exit_status_errors=0
+2024-03-02T21:47:35.718634Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["5"],line=command_line_args:3 error: timeout: deadline has elapsed
+2024-03-02T21:47:35.719010Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["3"],line=command_line_args:2 error: timeout: deadline has elapsed
+2024-03-02T21:47:35.719387Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=2 spawn_errors=0 timeouts=2 io_errors=0 exit_status_errors=0
 
 $ echo $?
 1
@@ -305,16 +305,16 @@ Here `md5 -s` will be prepended to each input line to form a command like `md5 -
 
 ```
 $ head -100 /usr/share/dict/words | rust-parallel md5 -s | head -10
-MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
-MD5 ("aal") = ff45e881572ca2c987460932660d320c
 MD5 ("A") = 7fc56270e7a70fa81a5935b72eacbe29
-MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
-MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
-MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
 MD5 ("aa") = 4124bc0a9335c27f086f24ba207a4912
 MD5 ("a") = 0cc175b9c0f1b6a831c399e269772661
-MD5 ("aardwolf") = 66a4a1a2b442e8d218e8e99100069877
-MD5 ("Aaronitic") = fac33d42a24c6b4ca2dcdb9e29d4a121
+MD5 ("aam") = 35c2d90f7c06b623fe763d0a4e5b7ed9
+MD5 ("aalii") = 0a1ea2a8d75d02ae052f8222e36927a5
+MD5 ("aal") = ff45e881572ca2c987460932660d320c
+MD5 ("Aani") = e9b22dd6213c3d29648e8ad7a8642f2f
+MD5 ("aardvark") = 88571e5d5e13a4a60f82cea7802f6255
+MD5 ("Aaronical") = 870e7a1e963151873a3262952c1d6164
+MD5 ("Aaronic") = 0390cf1718c4f2d76f770c7c35b40c50
 ```
 
 ## Reading multiple inputs.
@@ -330,13 +330,13 @@ EOL
 
 $ head -5 /usr/share/dict/words | rust-parallel -i - -i ./test echo
 A
-aal
 aa
 a
-baz
-bar
-foo
 aalii
+bar
+aal
+baz
+foo
 ```
 
 ## Regular Expression
@@ -401,10 +401,10 @@ Multiline commands can be written using `;`.
 Environment variables, `$` characters, nested commands and much more are possible:
 ```
 $ rust-parallel -s -r '(?P<arg1>.*) (?P<arg2>.*)' 'FOO={arg1}; BAR={arg2}; echo "FOO = ${FOO}, BAR = ${BAR}, shell pid = $$, date = $(date)"' ::: A B ::: CAT DOG
-FOO = B, BAR = CAT, shell pid = 58898, date = Sat Mar  2 15:46:24 CST 2024
-FOO = A, BAR = DOG, shell pid = 58896, date = Sat Mar  2 15:46:24 CST 2024
-FOO = A, BAR = CAT, shell pid = 58895, date = Sat Mar  2 15:46:24 CST 2024
-FOO = B, BAR = DOG, shell pid = 58897, date = Sat Mar  2 15:46:24 CST 2024
+FOO = B, BAR = DOG, shell pid = 59188, date = Sat Mar  2 15:47:35 CST 2024
+FOO = B, BAR = CAT, shell pid = 59187, date = Sat Mar  2 15:47:35 CST 2024
+FOO = A, BAR = DOG, shell pid = 59186, date = Sat Mar  2 15:47:35 CST 2024
+FOO = A, BAR = CAT, shell pid = 59185, date = Sat Mar  2 15:47:35 CST 2024
 ```
 ## Bash Function
 
@@ -426,14 +426,14 @@ $ export -f logargs
 
 ```
 $ rust-parallel -s logargs ::: A B C ::: D E F
+logargs got B F
+logargs got A F
+logargs got B E
 logargs got A E
-logargs got B D
 logargs got C D
 logargs got C E
 logargs got A D
-logargs got B E
-logargs got B F
-logargs got A F
+logargs got B D
 logargs got C F
 ```
 ### Demo of function and command line arguments from stdin:
@@ -446,8 +446,8 @@ EOL
 
 $ cat test | rust-parallel -s
 logargs got hello charlie
-logargs got hello bob
 logargs got hello alice
+logargs got hello bob
 ```
 
 ### Demo of function and initial arguments on command line, additional arguments from stdin:
