@@ -33,7 +33,7 @@ $ rust-parallel --dry-run -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
 
 ## Organize files into subdirectories
 
-Suppose we have a directory of files beginning with `YYYYMM`.  The following will create `YYYY/MM` subdirectories, then move `YYYYMM`* files into the subdirectories.  Here `{1}` and `{2}` are [automatic variables](https://github.com/aaronriekenberg/rust-parallel/wiki/Manual#automatic-variables) for all possible year and month combinations:
+Suppose we have a directory of files beginning with `YYYYMM`.  The following will create `YYYY/MM` subdirectories, then move `YYYYMM*` files into the subdirectories.  Here `{1}` and `{2}` are [automatic variables](https://github.com/aaronriekenberg/rust-parallel/wiki/Manual#automatic-variables) for all possible year and month combinations:
 
 ```
 rust-parallel --shell 'mkdir -p {1}/{2} && mv -f {1}{2}* {1}/{2}' ::: 2023 2024 ::: 01 02 03 04 05 06 07 08 09 10 11 12
