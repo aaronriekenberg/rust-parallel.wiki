@@ -1,5 +1,6 @@
 1. [Find largest directories](#find-largest-directories)
 1. [Rename files in directory](#rename-files-in-directory)
+1. [Organize files into subdirectories](#organize-files-into-subdirectories)
 1. [Computation on list of files](#computation-on-list-of-files)
 1. [Running diff on all files in 2 directories](#running-diff-on-all-files-in-2-directories)
 1. [Processing CSV inputs using regular expression](#processing-csv-inputs-using-regular-expression)
@@ -28,6 +29,20 @@ Use `--dry-run` to just log commands that would be executed:
 
 ```
 $ rust-parallel --dry-run -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
+```
+
+## Organize files into subdirectories
+
+Suppose we have a directory of files beginning with `YYYYMM`.  The following will create `YYYY/MM` subdirectories, then move `YYYYMM`* files into the subdirectories.  Here `{1}` and `{2}` are [automatic variables](https://github.com/aaronriekenberg/rust-parallel/wiki/Manual#automatic-variables) for all possible year and month combinations:
+
+```
+rust-parallel --shell 'mkdir -p {1}/{2} && mv -f {1}{2}* {1}/{2}' ::: 2023 2024 ::: 01 02 03 04 05 06 07 08 09 10 11 12
+```
+
+Equivalent command using `seq` to generate sequences of years and months:
+
+```
+rust-parallel --shell 'mkdir -p {1}/{2} && mv -f {1}{2}* {1}/{2}' ::: $(seq 2023 2024) ::: $(seq -w 12)
 ```
 
 ## Computation on list of files
