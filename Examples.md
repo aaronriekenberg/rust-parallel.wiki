@@ -19,16 +19,16 @@ $ find .  -maxdepth 1 -type d | rust-parallel du -sh  | sort -h
 
 Rename files in current directory from from `*.txt` to `*.csv`.
 
-`{0}` capture group is entire *.txt file name, `{1}` capture group is prefix of file name before .txt:
+`{}` variable is entire *.txt file name, `{1}` capture group is prefix of file name before .txt:
 
 ```
-$ rust-parallel -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
+$ rust-parallel -r '(.*)\.(.*)' mv {} {1}.csv ::: *.txt
 ```
 
 Use `--dry-run` to just log commands that would be executed:
 
 ```
-$ rust-parallel --dry-run -r '(.*)\.(.*)' mv {0} {1}.csv ::: *.txt
+$ rust-parallel --dry-run -r '(.*)\.(.*)' mv {} {1}.csv ::: *.txt
 ```
 
 ## Organize files into subdirectories
