@@ -1,4 +1,4 @@
-## Manual for rust-parallel 1.20.0
+## Manual for rust-parallel 1.21.0
 
 1. [Command line options](#command-line-options)
 1. [Commands from arguments](#commands-from-arguments)
@@ -6,6 +6,7 @@
 1. [Commands from stdin](#commands-from-stdin)
 1. [Command and initial arguments on command line](#command-and-initial-arguments-on-command-line)
 1. [Reading multiple inputs](#reading-multiple-inputs)
+1. [Pipe Mode](#pipe-mode)
 1. [Parallelism](#parallelism)
 1. [Keep Output Order](#keep-output-order)
 1. [Dry run](#dry-run)
@@ -104,6 +105,14 @@ Options:
   -k, --keep-order
           Keep output in the same order as input
 
+      --pipe
+          Use pipe input mode
+
+      --block-size <BLOCK_SIZE>
+          Block size for pipe input mode, defaults to 1MiB
+          
+          [default: 1MiB]
+
       --shell-path <SHELL_PATH>
           Path to shell to use for shell mode
           
@@ -126,18 +135,18 @@ The `:::` separator can be used to run the [Cartesian Product](https://en.wikipe
 
 ```
 $ rust-parallel echo ::: A B ::: C D ::: E F G
-A D G
 A C E
-A C G
 A D E
-B C E
 A C F
-A D F
+A C G
 B C F
-B D F
+A D G
+A D F
+B C E
 B D E
 B C G
 B D G
+B D F
 
 $ rust-parallel echo hello ::: larry curly moe
 hello moe
@@ -152,32 +161,32 @@ When using commands from arguments, numbered variables `{0}`, `{1}`, etc are aut
 
 ```
 $ rust-parallel echo group0={0} group1={1} group2={2} group3={3} group2again={2} ::: A B ::: C D ::: E F G
-group0=B C F group1=B group2=C group3=F group2again=C
 group0=A C F group1=A group2=C group3=F group2again=C
-group0=A C E group1=A group2=C group3=E group2again=C
 group0=A C G group1=A group2=C group3=G group2again=C
 group0=A D E group1=A group2=D group3=E group2again=D
 group0=A D G group1=A group2=D group3=G group2again=D
-group0=B C E group1=B group2=C group3=E group2again=C
+group0=B C F group1=B group2=C group3=F group2again=C
 group0=A D F group1=A group2=D group3=F group2again=D
+group0=B C E group1=B group2=C group3=E group2again=C
+group0=A C E group1=A group2=C group3=E group2again=C
 group0=B C G group1=B group2=C group3=G group2again=C
 group0=B D F group1=B group2=D group3=F group2again=D
-group0=B D G group1=B group2=D group3=G group2again=D
 group0=B D E group1=B group2=D group3=E group2again=D
+group0=B D G group1=B group2=D group3=G group2again=D
 ```
 ```
 $ rust-parallel echo entireline={} group1={1} group2={2} group3={3} group2again={2} ::: A B ::: C D ::: E F G
-entireline=A C G group1=A group2=C group3=G group2again=C
-entireline=B C E group1=B group2=C group3=E group2again=C
-entireline=A D F group1=A group2=D group3=F group2again=D
-entireline=A C F group1=A group2=C group3=F group2again=C
 entireline=A D E group1=A group2=D group3=E group2again=D
-entireline=A C E group1=A group2=C group3=E group2again=C
+entireline=A C F group1=A group2=C group3=F group2again=C
 entireline=A D G group1=A group2=D group3=G group2again=D
+entireline=B C E group1=B group2=C group3=E group2again=C
 entireline=B C F group1=B group2=C group3=F group2again=C
+entireline=A C G group1=A group2=C group3=G group2again=C
+entireline=A D F group1=A group2=D group3=F group2again=D
+entireline=A C E group1=A group2=C group3=E group2again=C
 entireline=B D E group1=B group2=D group3=E group2again=D
-entireline=B C G group1=B group2=C group3=G group2again=C
 entireline=B D F group1=B group2=D group3=F group2again=D
+entireline=B C G group1=B group2=C group3=G group2again=C
 entireline=B D G group1=B group2=D group3=G group2again=D
 ```
 Internally these variables are implemented using an auto-generated [regular expression](#regular-expression).  If a regular expression is manually specified this will override the auto-generated one.
@@ -196,10 +205,10 @@ echo you
 EOL
 
 $ cat test | rust-parallel
-how
-are
-you
 there
+are
+how
+you
 hi
 ```
 ## Command and initial arguments on command line
@@ -209,15 +218,15 @@ Here `md5 -s` will be prepended to each input line to form a command like `md5 -
 ```
 $ head -100 /usr/share/dict/words | rust-parallel md5 -s | head -10
 0a1ea2a8d75d02ae052f8222e36927a5
-0cc175b9c0f1b6a831c399e269772661
-88571e5d5e13a4a60f82cea7802f6255
-35c2d90f7c06b623fe763d0a4e5b7ed9
-4124bc0a9335c27f086f24ba207a4912
-e9b22dd6213c3d29648e8ad7a8642f2f
 7fc56270e7a70fa81a5935b72eacbe29
+35c2d90f7c06b623fe763d0a4e5b7ed9
+88571e5d5e13a4a60f82cea7802f6255
+0cc175b9c0f1b6a831c399e269772661
+e9b22dd6213c3d29648e8ad7a8642f2f
 ff45e881572ca2c987460932660d320c
-fac33d42a24c6b4ca2dcdb9e29d4a121
-00fde3db4e2f61e04831a968a0c13108
+4124bc0a9335c27f086f24ba207a4912
+1c0a11cc4ddc0dbd3fa4d77232a4e22e
+66a4a1a2b442e8d218e8e99100069877
 ```
 
 ## Reading multiple inputs
@@ -232,14 +241,39 @@ baz
 EOL
 
 $ head -5 /usr/share/dict/words | rust-parallel -i - -i ./test echo
-A
-aa
-aal
-aalii
 a
-bar
+A
+aal
 baz
+aalii
+aa
+bar
 foo
+```
+## Pipe Mode
+
+The `--pipe` option can be used to enable pipe mode.
+
+In pipe mode input from stdin is split into blocks and each block is passed to a separate instance of the command via stdin.  Command instances are run in parallel.  
+
+The default block size is 1 MiB, which can be changed with the `--block-size` option.
+
+Here we use `--pipe` to run `wc -l`
+
+```
+$ cat /usr/share/dict/words | rust-parallel --pipe wc -l
+   99857
+   98763
+   37356
+```
+Here we use pipe mode with with a smaller block size of 500 KiB:
+```
+$ cat /usr/share/dict/words | rust-parallel --pipe --block-size=500KiB wc -l
+   49400
+   48066
+   48406
+   48237
+   41867
 ```
 
 ## Parallelism
@@ -254,11 +288,11 @@ With `-j1` all jobs run sequentially.
 
 ```
 $ rust-parallel -j5 echo ::: hi there how are you
-how
 hi
-there
-you
+how
 are
+you
+there
 
 $ rust-parallel -j1 echo ::: hi there how are you
 hi
@@ -300,11 +334,11 @@ No commands are actually run - this is useful for testing before running a job.
 
 ```
 $ rust-parallel --dry-run echo ::: hi there how are you
-2025-11-29T22:26:39.344250Z  INFO rust_parallel::command: cmd="/bin/echo",args=["hi"],line=command_line_args:1
-2025-11-29T22:26:39.344269Z  INFO rust_parallel::command: cmd="/bin/echo",args=["there"],line=command_line_args:2
-2025-11-29T22:26:39.344277Z  INFO rust_parallel::command: cmd="/bin/echo",args=["how"],line=command_line_args:3
-2025-11-29T22:26:39.344285Z  INFO rust_parallel::command: cmd="/bin/echo",args=["are"],line=command_line_args:4
-2025-11-29T22:26:39.344292Z  INFO rust_parallel::command: cmd="/bin/echo",args=["you"],line=command_line_args:5
+2026-01-25T11:59:37.410429Z  INFO rust_parallel::command: cmd="/bin/echo",args=["hi"],stdin=None,line=command_line_args:1
+2026-01-25T11:59:37.410446Z  INFO rust_parallel::command: cmd="/bin/echo",args=["there"],stdin=None,line=command_line_args:2
+2026-01-25T11:59:37.410455Z  INFO rust_parallel::command: cmd="/bin/echo",args=["how"],stdin=None,line=command_line_args:3
+2026-01-25T11:59:37.410462Z  INFO rust_parallel::command: cmd="/bin/echo",args=["are"],stdin=None,line=command_line_args:4
+2026-01-25T11:59:37.410468Z  INFO rust_parallel::command: cmd="/bin/echo",args=["you"],stdin=None,line=command_line_args:5
 ```
 ## Debug logging
 
@@ -316,13 +350,13 @@ Recommend enabling debug logging for all examples to understand what is happenin
 
 ```
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args | head -1
-2025-11-29T22:26:39.347689Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, progress_bar: false, progress_bar_style: None, regex: None, shell: false, timeout_seconds: None, channel_capacity: 16, disable_path_cache: false, dry_run: false, exit_on_error: false, no_run_if_empty: false, keep_order: false, shell_path: "/bin/bash", shell_argument: "-c", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
+2026-01-25T11:59:37.413888Z DEBUG try_main: rust_parallel::command_line_args: command_line_args = CommandLineArgs { discard_output: None, input_file: [], jobs: 8, null_separator: false, progress_bar: false, progress_bar_style: None, regex: None, shell: false, timeout_seconds: None, channel_capacity: 16, disable_path_cache: false, dry_run: false, exit_on_error: false, no_run_if_empty: false, keep_order: false, pipe: false, block_size: 1048576, shell_path: "/bin/bash", shell_argument: "-c", command_and_initial_arguments: ["echo", ":::", "hi", "there", "how", "are", "you"] }
 
 $ RUST_LOG=debug rust-parallel echo ::: hi there how are you | grep command_line_args:1
-2025-11-29T22:26:39.355109Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1}: rust_parallel::command: begin run
-2025-11-29T22:26:39.355362Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=57240}: rust_parallel::command: spawned child process, awaiting completion
-2025-11-29T22:26:39.356487Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=57240}: rust_parallel::command: command exit status = exit status: 0
-2025-11-29T22:26:39.356495Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 child_pid=57240}: rust_parallel::command: end run
+2026-01-25T11:59:37.421310Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 stdin=None}: rust_parallel::command: begin run
+2026-01-25T11:59:37.421503Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 stdin=None child_pid=65748}: rust_parallel::command: spawned child process, awaiting completion
+2026-01-25T11:59:37.422635Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 stdin=None child_pid=65748}: rust_parallel::command: command exit status = exit status: 0
+2026-01-25T11:59:37.422644Z DEBUG Command::run{cmd="/bin/echo" args=["hi"] line=command_line_args:1 stdin=None child_pid=65748}: rust_parallel::command: end run
 ```
 ## Error handling
 
@@ -340,13 +374,13 @@ Here we try to use `cat` to show non-existing files `A`, `B`, and `C`, so each c
 
 ```
 $ rust-parallel cat ::: A B C
-cat: C: No such file or directory
-2025-11-29T22:26:39.362627Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["C"],line=command_line_args:3 exit_status=1
-cat: B: No such file or directory
-2025-11-29T22:26:39.362699Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["B"],line=command_line_args:2 exit_status=1
 cat: A: No such file or directory
-2025-11-29T22:26:39.362752Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],line=command_line_args:1 exit_status=1
-2025-11-29T22:26:39.362781Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=3 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=3
+2026-01-25T11:59:37.428669Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],stdin=None,line=command_line_args:1 exit_status=1
+cat: C: No such file or directory
+2026-01-25T11:59:37.428732Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["C"],stdin=None,line=command_line_args:3 exit_status=1
+cat: B: No such file or directory
+2026-01-25T11:59:37.428787Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["B"],stdin=None,line=command_line_args:2 exit_status=1
+2026-01-25T11:59:37.428822Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=3 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=3
 
 $ echo $?
 1
@@ -357,24 +391,24 @@ rust-parallel waits for in-progress commands to finish before exiting and then e
 ```
 $ head -100 /usr/share/dict/words | rust-parallel --exit-on-error cat
 cat: a: No such file or directory
-2025-11-29T22:26:39.368253Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["a"],line=stdin:2 exit_status=1
-cat: aam: No such file or directory
-2025-11-29T22:26:39.368441Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aam"],line=stdin:6 exit_status=1
-cat: A: No such file or directory
-2025-11-29T22:26:39.368726Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],line=stdin:1 exit_status=1
-cat: Aani: No such file or directory
-2025-11-29T22:26:39.368805Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["Aani"],line=stdin:7 exit_status=1
-cat: aalii: No such file or directory
-2025-11-29T22:26:39.368850Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aalii"],line=stdin:5 exit_status=1
-cat: aal: No such file or directory
-2025-11-29T22:26:39.368951Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aal"],line=stdin:4 exit_status=1
-cat: aa: No such file or directory
-2025-11-29T22:26:39.369019Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aa"],line=stdin:3 exit_status=1
+2026-01-25T11:59:37.434103Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["a"],stdin=None,line=stdin:2 exit_status=1
 cat: aardvark: No such file or directory
-2025-11-29T22:26:39.369061Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardvark"],line=stdin:8 exit_status=1
+2026-01-25T11:59:37.434359Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardvark"],stdin=None,line=stdin:8 exit_status=1
+cat: aa: No such file or directory
+2026-01-25T11:59:37.434496Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aa"],stdin=None,line=stdin:3 exit_status=1
+cat: aam: No such file or directory
+2026-01-25T11:59:37.434677Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aam"],stdin=None,line=stdin:6 exit_status=1
+cat: aalii: No such file or directory
+2026-01-25T11:59:37.434807Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aalii"],stdin=None,line=stdin:5 exit_status=1
+cat: A: No such file or directory
+2026-01-25T11:59:37.434850Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["A"],stdin=None,line=stdin:1 exit_status=1
+cat: aal: No such file or directory
+2026-01-25T11:59:37.434902Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aal"],stdin=None,line=stdin:4 exit_status=1
+cat: Aani: No such file or directory
+2026-01-25T11:59:37.434957Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["Aani"],stdin=None,line=stdin:7 exit_status=1
 cat: aardwolf: No such file or directory
-2025-11-29T22:26:39.369624Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardwolf"],line=stdin:9 exit_status=1
-2025-11-29T22:26:39.369657Z ERROR rust_parallel: fatal error in main: command failures: commands_run=9 total_failures=9 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=9
+2026-01-25T11:59:37.435391Z ERROR rust_parallel::output::task: command failed: cmd="/bin/cat",args=["aardwolf"],stdin=None,line=stdin:9 exit_status=1
+2026-01-25T11:59:37.435423Z ERROR rust_parallel: fatal error in main: command failures: commands_run=9 total_failures=9 spawn_errors=0 timeouts=0 io_errors=0 exit_status_errors=9
 
 $ echo $?
 1
@@ -386,9 +420,9 @@ The `-t`/`--timeout-seconds` option can be used to specify a command timeout in 
 
 ```
 $ rust-parallel -t 0.5 sleep ::: 0 3 5
-2025-11-29T22:26:39.876376Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["5"],line=command_line_args:3 error: timeout: deadline has elapsed
-2025-11-29T22:26:39.876376Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["3"],line=command_line_args:2 error: timeout: deadline has elapsed
-2025-11-29T22:26:39.876785Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=2 spawn_errors=0 timeouts=2 io_errors=0 exit_status_errors=0
+2026-01-25T11:59:37.942184Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["3"],stdin=None,line=command_line_args:2 error: timeout: deadline has elapsed
+2026-01-25T11:59:37.942178Z ERROR rust_parallel::command: child process error command: cmd="/bin/sleep",args=["5"],stdin=None,line=command_line_args:3 error: timeout: deadline has elapsed
+2026-01-25T11:59:37.942677Z ERROR rust_parallel: fatal error in main: command failures: commands_run=3 total_failures=2 spawn_errors=0 timeouts=2 io_errors=0 exit_status_errors=0
 
 $ echo $?
 1
@@ -430,13 +464,13 @@ In these examples using command line arguments `{url}` and `{filename}` are name
 
 ```
 $ rust-parallel -r '(?P<url>.*),(?P<filename>.*)' echo got url={url} filename={filename} ::: URL1,filename1 URL2,filename2
-got url=URL2 filename=filename2
 got url=URL1 filename=filename1
+got url=URL2 filename=filename2
 
 $ rust-parallel -r '(?P<url>.*) (?P<filename>.*)' echo got url={url} filename={filename} full input={} ::: URL1 URL2 ::: filename1 filename2
+got url=URL1 filename=filename1 full input=URL1 filename1
 got url=URL1 filename=filename2 full input=URL1 filename2
 got url=URL2 filename=filename1 full input=URL2 filename1
-got url=URL1 filename=filename1 full input=URL1 filename1
 got url=URL2 filename=filename2 full input=URL2 filename2
 ```
 ### Numbered Capture Groups
@@ -450,9 +484,9 @@ foo3,bar3,baz3
 EOL
 
 $ cat test | rust-parallel -r '(.*),(.*),(.*)' echo got arg1={1} arg2={2} arg3={3} full input={}
+got arg1=foo2 arg2=bar2 arg3=baz2 full input=foo2,bar2,baz2
 got arg1=foo arg2=bar arg3=baz full input=foo,bar,baz
 got arg1=foo3 arg2=bar3 arg3=baz3 full input=foo3,bar3,baz3
-got arg1=foo2 arg2=bar2 arg3=baz2 full input=foo2,bar2,baz2
 ```
 ### Capture Group Special Characters
 
@@ -467,9 +501,9 @@ $ cat >./test <<EOL
 EOL
 
 $ cat test | rust-parallel -r '(.*),(.*),(.*)' echo '{"one":{1},"two":{2},"nested_object":{"three":{3}}}'
-{"one":7,"two":8,"nested_object":{"three":9}}
-{"one":1,"two":2,"nested_object":{"three":3}}
 {"one":4,"two":5,"nested_object":{"three":6}}
+{"one":1,"two":2,"nested_object":{"three":3}}
+{"one":7,"two":8,"nested_object":{"three":9}}
 ```
 ## Shell Commands
 
@@ -480,10 +514,10 @@ Multiline commands can be written using `;`.
 Environment variables, `$` characters, nested commands and much more are possible:
 ```
 $ rust-parallel -s -r '(?P<arg1>.*) (?P<arg2>.*)' 'FOO={arg1}; BAR={arg2}; echo "FOO = ${FOO}, BAR = ${BAR}, shell pid = $$, date = $(date)"' ::: A B ::: CAT DOG
-FOO = A, BAR = DOG, shell pid = 57288, date = Sat Nov 29 16:26:39 CST 2025
-FOO = B, BAR = CAT, shell pid = 57289, date = Sat Nov 29 16:26:39 CST 2025
-FOO = A, BAR = CAT, shell pid = 57287, date = Sat Nov 29 16:26:39 CST 2025
-FOO = B, BAR = DOG, shell pid = 57290, date = Sat Nov 29 16:26:39 CST 2025
+FOO = B, BAR = CAT, shell pid = 65796, date = Sun Jan 25 05:59:38 CST 2026
+FOO = A, BAR = CAT, shell pid = 65794, date = Sun Jan 25 05:59:38 CST 2026
+FOO = A, BAR = DOG, shell pid = 65795, date = Sun Jan 25 05:59:38 CST 2026
+FOO = B, BAR = DOG, shell pid = 65797, date = Sun Jan 25 05:59:38 CST 2026
 ```
 ## Bash Function
 
@@ -505,14 +539,14 @@ $ export -f logargs
 
 ```
 $ rust-parallel -s logargs ::: A B C ::: D E F
-logargs got A F
-logargs got B F
-logargs got C D
 logargs got A E
-logargs got A D
-logargs got B E
+logargs got B F
 logargs got C E
+logargs got B E
 logargs got B D
+logargs got A D
+logargs got A F
+logargs got C D
 logargs got C F
 ```
 ### Demo of function and command line arguments from stdin:
@@ -524,9 +558,9 @@ logargs hello charlie
 EOL
 
 $ cat test | rust-parallel -s
-logargs got hello bob
-logargs got hello alice
 logargs got hello charlie
+logargs got hello alice
+logargs got hello bob
 ```
 
 ### Demo of function and initial arguments on command line, additional arguments from stdin:
@@ -538,7 +572,7 @@ charlie
 EOL
 
 $ cat test | rust-parallel -s logargs hello
-logargs got hello alice
 logargs got hello bob
 logargs got hello charlie
+logargs got hello alice
 ```
