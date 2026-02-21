@@ -1,4 +1,5 @@
 1. [Find largest directories](#find-largest-directories)
+1. [grep in large file](#grep-in-large-file)
 1. [Rename files in directory](#rename-files-in-directory)
 1. [Organize files into subdirectories](#organize-files-into-subdirectories)
 1. [Computation on list of files](#computation-on-list-of-files)
@@ -13,6 +14,60 @@ Find subdirectories at max depth 1 and display from smallest to largest disk usa
 
 ```
 $ find .  -maxdepth 1 -type d | rust-parallel du -sh  | sort -h
+```
+
+
+## grep in large file
+
+Suppose we have a large text file, we want to run `egrep` to find the count of lines matching a regular expression.
+
+This command finds the count of 3 digit words in a text file:
+
+```
+$ cat /usr/share/dict/words | egrep -c '^...$'
+1427
+```
+
+Above will run a single process with 1 thread for the entire file, this might be too slow.  To run multiple `egrep` processes in parallel:
+
+```
+cat /usr/share/dict/words | rust-parallel --pipe egrep -c '^...$'
+255
+579
+593
+```
+
+Above breaks the file into blocks and sends each block to parallel `egrep` processes, this can have large speed improvement.
+
+Use `awk` to sum the outputs from each `egrep`:
+
+```
+$ cat /usr/share/dict/words | rust-parallel --pipe egrep -c '^...$' | awk '{ sum += $1 } END { print sum }'
+1427
+```
+
+The default block size for pipe mode is 1MiB, this can be overriden with `--block-size` option:
+
+```
+$ cat /usr/share/dict/words | rust-parallel --block-size 200KiB --pipe egrep -c '^...$'
+133
+76
+88
+151
+103
+219
+129
+58
+116
+73
+93
+117
+71
+```
+
+```
+$ cat /usr/share/dict/words | rust-parallel --block-size 200KiB --pipe egrep -c '^...$' | awk '{ sum += $1 } END { print sum }'
+1427
 ```
 
 ## Rename files in directory
