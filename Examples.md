@@ -31,7 +31,7 @@ $ cat /usr/share/dict/words | egrep -c '^...$'
 Above will run a `egrep` single process with for the entire file, this might be too slow.  To run multiple `egrep` processes in parallel:
 
 ```
-cat /usr/share/dict/words | rust-parallel --pipe egrep -c '^...$'
+$ cat /usr/share/dict/words | rust-parallel --pipe egrep -c '^...$'
 255
 579
 593
