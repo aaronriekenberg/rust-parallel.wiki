@@ -37,7 +37,7 @@ $ cat /usr/share/dict/words | rust-parallel --pipe egrep -c '^...$'
 593
 ```
 
-Above breaks the file into blocks using newline as the delimiter and sends each block to parallel `egrep` processes.  For large files this can have a big speed improvement.
+Above breaks the file into blocks and sends each block to parallel `egrep` processes.  Blocks are split at newline boundaries by default.  For large files this can have a big speed improvement.
 
 Use `awk` to sum the outputs from each `egrep`:
 
