@@ -28,7 +28,7 @@ $ cat /usr/share/dict/words | egrep -c '^...$'
 1427
 ```
 
-Above will run a `egrep` single process with 1 thread for the entire file, this might be too slow.  To run multiple `egrep` processes in parallel:
+Above will run a `egrep` single process with for the entire file, this might be too slow.  To run multiple `egrep` processes in parallel:
 
 ```
 cat /usr/share/dict/words | rust-parallel --pipe egrep -c '^...$'
