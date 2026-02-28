@@ -16,6 +16,7 @@ Find subdirectories at max depth 1 and display from smallest to largest disk usa
 $ find .  -maxdepth 1 -type d | rust-parallel du -sh  | sort -h
 ```
 
+This will [parallel](https://github.com/aaronriekenberg/rust-parallel/wiki/Manual#parallelism) `du -sh` commands on all available cpus, you might be surprised how fast this is. 
 
 ## grep in large file
 
