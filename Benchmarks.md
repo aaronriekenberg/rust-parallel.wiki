@@ -9,7 +9,7 @@
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
 ## Summary
-* rust-parallel is 10.10 times faster than GNU parallel
+* rust-parallel is 9.88 times faster than GNU parallel
 * rust-parallel is 2.09 times faster than xargs with 8 processes.  Note that this use of xargs does not prevent [output interleaving](https://github.com/aaronriekenberg/rust-parallel/wiki/Output-Interleaving).
 
 ## Versions
