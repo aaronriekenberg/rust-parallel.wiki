@@ -28,7 +28,7 @@ This command finds all 3 digit words in a text file:
 $ cat /usr/share/dict/words | egrep '^...$'
 ```
 
-Above will run a single `egrep ` process with for the entire file, this might be too slow.  To run multiple `egrep` processes in parallel:
+Above will run a single `egrep` process with for the entire file, this might be too slow.  To run multiple `egrep` processes in parallel:
 
 ```
 $ cat /usr/share/dict/words | rust-parallel --pipe egrep '^...$'
