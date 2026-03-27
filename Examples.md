@@ -20,7 +20,7 @@ This will [parallel](https://github.com/aaronriekenberg/rust-parallel/wiki/Manua
 
 ## grep in large file
 
-Suppose we have a large text file, we want to run `grep` to find the count of lines matching a regular expression.
+Suppose we have a large text file, we want to run `grep` to find lines matching a regular expression.
 
 This command finds all 3 digit words in a text file:
 
