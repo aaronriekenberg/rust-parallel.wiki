@@ -22,7 +22,7 @@ This will [parallel](https://github.com/aaronriekenberg/rust-parallel/wiki/Manua
 
 Suppose we have a large text file, we want to run `grep` to find lines matching a regular expression.
 
-This command finds all 3 digit words in a text file:
+This command finds all 3 character words in a text file:
 
 ```
 $ cat /usr/share/dict/words | egrep '^...$'
