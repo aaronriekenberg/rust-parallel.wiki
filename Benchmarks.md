@@ -4,7 +4,7 @@
 * MacOS 26.4.1
 
 ## Test Setup
-* Run `echo` on 100 strings `1` to `100`
+* Run 100 `echo` commands on strings `1` to `100`
 * Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
