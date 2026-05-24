@@ -5,7 +5,7 @@
 
 ## Test Setup
 * Run 100 echo commands on strings `1` to `100`
-* Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
+* Benchmarks use [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
 ## Summary
