@@ -1,10 +1,10 @@
 ## Test System
 * 15-inch Macbook Air M2, 2023 (my personal laptop)
-* `rust-parallel` uses 8 parallel jobs by default on this machine
+* rust-parallel uses 8 parallel jobs by default on this machine
 * MacOS 26.4.1
 
 ## Test Setup
-* Run 100 `echo` commands on strings `1` to `100`
+* Run 100 echo commands on strings `1` to `100`
 * Benchmarks run using [hyperfine](https://github.com/sharkdp/hyperfine) testing tool 
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
