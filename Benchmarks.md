@@ -1,7 +1,7 @@
 ## Test System
 * 15-inch Macbook Air M2, 2023 (my personal laptop)
 * rust-parallel uses 8 parallel jobs by default on this machine
-* MacOS 26.6.1
+* MacOS 27.2.1
 
 ## Test Setup
 * Run 100 echo commands on strings `1` to `100`
