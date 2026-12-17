@@ -9,34 +9,32 @@
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
 ## Summary
-* rust-parallel is 11.68 times faster than GNU parallel
-* rust-parallel is 1.73 times faster than xargs with 8 processes.  Note that this use of xargs does not prevent [output interleaving](https://github.com/aaronriekenberg/rust-parallel/wiki/Output-Interleaving).
+* rust-parallel is 14.4 times faster than GNU parallel
+* rust-parallel is 2 times faster than xargs with 8 processes.  Note that this use of xargs does not prevent [output interleaving](https://github.com/aaronriekenberg/rust-parallel/wiki/Output-Interleaving).
 
 ## Versions
 ```
 $ rust-parallel -V
-rust-parallel 1.24.0
+rust-parallel 1.25.0
 
 $ parallel -V
-GNU parallel 20260722
+GNU parallel 20261122
 ```
 
 ## Results
 ```
-Benchmark 1: seq 1 100 | rust-parallel echo
-  Time (mean ± σ):      28.4 ms ±   0.8 ms    [User: 68.4 ms, System: 94.2 ms]
-  Range (min … max):    26.9 ms …  31.2 ms    91 runs
+Benchmark 1: seq 1 100 | rust-parallel echo (96 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     26.9 ms  ±     0.9 ms      25.4 ms  …    30.3 ms
+  Memory         6.4 MiB ±     0.0 MiB      6.4 MiB …     6.4 MiB
 
-Benchmark 2: seq 1 100 | xargs -P8 -L1 echo
-  Time (mean ± σ):      49.0 ms ±   1.0 ms    [User: 50.9 ms, System: 87.9 ms]
-  Range (min … max):    47.1 ms …  52.3 ms    56 runs
+Benchmark 2: seq 1 100 | xargs -P8 -L1 echo (51 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     53.3 ms  ±     1.2 ms      51.2 ms  …    57.7 ms           +98.1%  (2.0x slower)
+  Memory         6.4 MiB ±     0.0 MiB      6.4 MiB …     6.4 MiB            0.0%
 
-Benchmark 3: seq 1 100 | parallel echo
-  Time (mean ± σ):     331.6 ms ±   0.8 ms    [User: 376.7 ms, System: 429.0 ms]
-  Range (min … max):   329.9 ms … 332.8 ms    10 runs
-
-Summary
-  seq 1 100 | rust-parallel echo ran
-    1.73 ± 0.06 times faster than seq 1 100 | xargs -P8 -L1 echo
-   11.68 ± 0.33 times faster than seq 1 100 | parallel echo
+Benchmark 3: seq 1 100 | parallel echo (10 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    386.6 ms  ±     5.5 ms     381.9 ms  …   399.8 ms         +1336.1%  (14.4x slower)
+  Memory        22.6 MiB ±     0.1 MiB     22.6 MiB …    23.0 MiB         +252.9%  (3.5x more)
 ```
