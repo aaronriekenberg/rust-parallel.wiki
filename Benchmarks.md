@@ -9,13 +9,13 @@
 * Link to [benchmark script](https://github.com/aaronriekenberg/rust-parallel/blob/main/scripts/benchmark.sh)
 
 ## Summary
-* rust-parallel is 14.4 times faster than GNU parallel
-* rust-parallel is 2 times faster than xargs with 8 processes.  Note that this use of xargs does not prevent [output interleaving](https://github.com/aaronriekenberg/rust-parallel/wiki/Output-Interleaving).
+* rust-parallel is 15.2 times faster than GNU parallel
+* rust-parallel is 2.1 times faster than xargs with 8 processes.  Note that this use of xargs does not prevent [output interleaving](https://github.com/aaronriekenberg/rust-parallel/wiki/Output-Interleaving).
 
 ## Versions
 ```
 $ rust-parallel -V
-rust-parallel 1.25.0
+rust-parallel 1.25.1
 
 $ parallel -V
 GNU parallel 20261122
@@ -23,18 +23,18 @@ GNU parallel 20261122
 
 ## Results
 ```
-Benchmark 1: seq 1 100 | rust-parallel echo (96 runs)
+Benchmark 1: seq 1 100 | rust-parallel echo (95 runs)
                 mean     ±       σ          min     …     max
-  Wall Time     26.9 ms  ±     0.9 ms      25.4 ms  …    30.3 ms
+  Wall Time     25.5 ms  ±     0.4 ms      24.6 ms  …    26.4 ms
   Memory         6.4 MiB ±     0.0 MiB      6.4 MiB …     6.4 MiB
 
 Benchmark 2: seq 1 100 | xargs -P8 -L1 echo (51 runs)
                 mean     ±       σ          min     …     max
-  Wall Time     53.3 ms  ±     1.2 ms      51.2 ms  …    57.7 ms           +98.1%  (2.0x slower)
-  Memory         6.4 MiB ±     0.0 MiB      6.4 MiB …     6.4 MiB            0.0%
+  Wall Time     52.8 ms  ±     0.7 ms      50.8 ms  …    55.3 ms          +106.8%  (2.1x slower)
+  Memory         6.4 MiB ±     0.0 MiB      6.4 MiB …     6.4 MiB           -0.1%
 
 Benchmark 3: seq 1 100 | parallel echo (10 runs)
                 mean     ±       σ          min     …     max
-  Wall Time    386.6 ms  ±     5.5 ms     381.9 ms  …   399.8 ms         +1336.1%  (14.4x slower)
-  Memory        22.6 MiB ±     0.1 MiB     22.6 MiB …    23.0 MiB         +252.9%  (3.5x more)
+  Wall Time    387.5 ms  ±     1.5 ms     385.0 ms  …   389.5 ms         +1416.9%  (15.2x slower)
+  Memory        22.7 MiB ±     0.1 MiB     22.6 MiB …    23.0 MiB         +253.3%  (3.5x more)
 ```
