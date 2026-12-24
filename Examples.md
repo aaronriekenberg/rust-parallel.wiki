@@ -72,7 +72,7 @@ rust-parallel parallel {} output/{/.}.png ::: input/*.jpg
 Use `--dry-run` to just log commands that would be executed:
 
 ```
-rust-parallel --dry-run parallel {} output/{/.}.png ::: input/*.jpg
+rust-parallel --dry-run {} output/{/.}.png ::: input/*.jpg
 ```
 
 
