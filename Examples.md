@@ -46,7 +46,7 @@ cat /usr/share/dict/words | rust-parallel --block-size 200KiB --pipe egrep '^...
 
 Rename files in current directory from from `*.txt` to `*.csv`.
 
-`{}` variable is *.txt file name, `{.}` is base file name without `.txt` extension:
+`{}` variable is `*.txt` file name, `{.}` is base file name without `.txt` extension:
 
 ```
 rust-parallel mv {} {.}.csv ::: *.txt
