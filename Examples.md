@@ -1,6 +1,7 @@
 1. [Find largest directories](#find-largest-directories)
 1. [grep in large file](#grep-in-large-file)
 1. [Rename files in directory](#rename-files-in-directory)
+1. [Convert jpg to png](#convert-jpg-to-png)
 1. [Organize files into subdirectories](#organize-files-into-subdirectories)
 1. [Computation on list of files](#computation-on-list-of-files)
 1. [Running diff on all files in 2 directories](#running-diff-on-all-files-in-2-directories)
@@ -57,6 +58,23 @@ Use `--dry-run` to just log commands that would be executed:
 ```
 rust-parallel --dry-run mv {} {.}.csv ::: *.txt
 ```
+
+## Convert JPG to PNG
+
+Suppose we have `input` directory containing `*.jpg` files, we want to convert these into `.png` files in `output` directory.
+
+here `{/.}.png` is base name of the input file with `.jpg` extension removed:
+
+```
+rust-parallel parallel {} output/{/.}.png ::: input/*.jpg
+```
+
+Use `--dry-run` to just log commands that would be executed:
+
+```
+rust-parallel --dry-run parallel {} output/{/.}.png ::: input/*.jpg
+```
+
 
 ## Organize files into subdirectories
 
