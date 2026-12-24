@@ -66,13 +66,13 @@ Suppose we have `input` directory containing `*.jpg` files, we want to convert t
 here `{/.}.png` is base name of the input file with `.jpg` extension removed:
 
 ```
-rust-parallel parallel {} output/{/.}.png ::: input/*.jpg
+rust-parallel convert {} output/{/.}.png ::: input/*.jpg
 ```
 
 Use `--dry-run` to just log commands that would be executed:
 
 ```
-rust-parallel --dry-run {} output/{/.}.png ::: input/*.jpg
+rust-parallel --dry-run convert {} output/{/.}.png ::: input/*.jpg
 ```
 
 
