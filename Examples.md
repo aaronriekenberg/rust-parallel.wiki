@@ -46,16 +46,16 @@ cat /usr/share/dict/words | rust-parallel --block-size 200KiB --pipe egrep '^...
 
 Rename files in current directory from from `*.txt` to `*.csv`.
 
-`{}` variable is entire *.txt file name, `{1}` capture group is prefix of file name before .txt:
+`{}` variable is *.txt file name, `{.}` is base file name without `.txt` extension:
 
 ```
-rust-parallel -r '(.*)\.(.*)' mv {} {1}.csv ::: *.txt
+rust-parallel mv {} {.}.csv ::: *.txt
 ```
 
 Use `--dry-run` to just log commands that would be executed:
 
 ```
-rust-parallel --dry-run -r '(.*)\.(.*)' mv {} {1}.csv ::: *.txt
+rust-parallel --dry-run mv {} {.}.csv ::: *.txt
 ```
 
 ## Organize files into subdirectories
